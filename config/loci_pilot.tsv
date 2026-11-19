@@ -1,0 +1,5 @@
+locus	motif	chrom	start	end	catalog_id	isolated_or_cluster	notes
+LINGO3	GCC	TO_FILL	TO_FILL	TO_FILL	TO_FILL	TO_FILL	island offset ~16 kb vs EWAS Atlas (hg19 vs hg38?, unverified)
+AFF3	GCC	TO_FILL	TO_FILL	TO_FILL	TO_FILL	TO_FILL
+FAM193B	CGG	TO_FILL	TO_FILL	TO_FILL	TO_FILL	TO_FILL	literature discrepancy on methylation of expanded alleles
+TCF4	CTG	TO_FILL	TO_FILL	TO_FILL	TO_FILL	TO_FILL

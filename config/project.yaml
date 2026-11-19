@@ -1,0 +1,23 @@
+# Project configuration. Null values MUST be set (and committed) before the stage that uses them runs.
+catalog:
+  name: TRExplorer
+  version: "2.0"            # v2.1 is pre-release; dedupe extended-boundary definitions if used
+  expected_loci: 5599658
+  export_sha256: null       # fill after the portal export
+
+cohort:
+  platform_discovery: pacbio_hifi
+  platform_replication: ont
+  min_spanning_reads_per_allele: null
+  min_cpg_coverage: null
+
+gc_rich:
+  min_gc_fraction: null     # freeze before examining results
+  min_cpg_count: null
+  motif_must_contain_cpg: null
+
+small_cell_threshold: 20
+
+sex_handling_chrX: null     # males_only | stratified
+
+pilot_loci_file: config/loci_pilot.tsv

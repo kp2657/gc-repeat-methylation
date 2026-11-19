@@ -1,0 +1,34 @@
+# Person-level and large data: never commit
+results/
+data/
+*.bam
+*.cram
+*.bai
+*.crai
+*.vcf
+*.vcf.gz
+*.bcf
+*.bed.gz
+*.parquet
+*.pkl
+*.h5
+*.hdf5
+*.fastq
+*.fastq.gz
+*.fq.gz
+
+# Environments and caches
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# Notebooks: strip outputs before committing; keep none by default
+*.ipynb
+
+# Run manifests contain paths: keep only masked aggregates under outputs/
+outputs/*
+!outputs/.gitkeep
+!outputs/aggregate/
