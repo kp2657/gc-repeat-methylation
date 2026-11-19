@@ -28,7 +28,6 @@ __pycache__/
 # Notebooks: strip outputs before committing; keep none by default
 *.ipynb
 
-# Run manifests contain paths: keep only masked aggregates under outputs/
-outputs/*
-!outputs/.gitkeep
-!outputs/aggregate/
+# outputs/tables and outputs/figures hold aggregates only and are tracked;
+# outputs/work holds person-level files and caches (Workbench only)
+outputs/work/
