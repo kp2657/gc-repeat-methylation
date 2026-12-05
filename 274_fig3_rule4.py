@@ -1,4 +1,4 @@
-# 274 Fig 3 allele rule v2: null-calibrated LLR, cross-fit by person halves, no midpoint profile.
+# 274 (v3: indeterminate folded into reference, tagged in subthreshold) Fig 3 allele rule v2: null-calibrated LLR, cross-fit by person halves, no midpoint profile.
 # per locus: profiles ref/out built from the OTHER half; LLR=ll(out)-ll(ref); t=99th pct of LLR over not-called, not-HMM-supported alleles (reference null);
 # outlier if LLR>=t, reference if LLR<=0, else indeterminate. FPR for non-called reference alleles ~1% by construction.
 import os,sys,importlib.util,warnings;warnings.filterwarnings("ignore")
@@ -21,9 +21,9 @@ for j in LOCI:
         pr=np.nan_to_num(np.nanmean(f[ref&tr],0));po=np.nan_to_num(np.nanmean(f[ou&tr],0))
         llr[te]=ll(po[None,:],k[te],n[te])-ll(pr[None,:],k[te],n[te])
     nullm=~seed&~hm;t=max(float(np.percentile(llr[nullm],PCT)),0.0)
-    cn=np.where(llr>=t,"outlier",np.where(llr<=0,"reference","indeterminate"));seedc=np.where(seed,"called",np.where(hm,"promo","ref"))
+    sub=(llr>0)&(llr<t);cn=np.where(llr>=t,"outlier","reference");seedc=np.where(seed,"called",np.where(hm,"promo","ref"))
     for s in ("ref","promo","called"):
-        mk=seedc==s;sm.append((j,s,int(mk.sum()),int((cn[mk]=="reference").sum()),int((cn[mk]=="indeterminate").sum()),int((cn[mk]=="outlier").sum()),round(t,1)))
-    rows.append(pd.DataFrame({"idx":j,"hapid":uh2,"seed_class":seedc,"rule_class":cn,"llr_out_vs_ref":llr,"thr":t}))
-pd.concat(rows).to_csv(h2.CA+"rule4_alleles_INTERNAL.csv",index=False)
+        mk=seedc==s;sm.append((j,s,int(mk.sum()),int((cn[mk]=="reference").sum()),int((sub[mk]&(cn[mk]=="reference")).sum()),int((cn[mk]=="outlier").sum()),round(t,1)))
+    rows.append(pd.DataFrame({"idx":j,"hapid":uh2,"seed_class":seedc,"rule_class":cn,"subthreshold":sub,"llr_out_vs_ref":llr,"thr":t}))
+pd.concat(rows).to_csv(h2.CA+"rule5_alleles_INTERNAL.csv",index=False)
 print(pd.DataFrame(sm,columns=["idx","seed_class","n","->ref","->indet","->outlier","thr"]).to_string())
