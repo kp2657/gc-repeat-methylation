@@ -1,0 +1,1 @@
+Fig 2 v3 (flank-based, 1 kb flank methylation vs repeat length; 12,020 -> 5,183 -> 463 cross-fit calls -> 336 SuSiE repeat PIP>0.95 -> 34 step-off / 55 graded / 247 ambiguous). Frozen 2026-11-30 before the de novo region redesign. Run order: 72a, 72b, 72c on the Workbench pipeline dir; inputs listed in MANIFEST.tsv (person-level inputs not copied).

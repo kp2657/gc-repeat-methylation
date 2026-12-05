@@ -1,0 +1,13 @@
+inputs/
+outputs/
+logs/
+*INTERNAL*
+*.npy
+*.npz
+*.pkl
+*.parquet
+*.png
+*.pdf
+__pycache__/
+*.log
+*.partial

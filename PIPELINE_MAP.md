@@ -1,0 +1,140 @@
+# Pipeline map (auto-generated 2026-11-28)
+
+Workspace bucket path: workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/
+
+## Scripts (in order; first docstring/comment line)
+- 00_variable_set.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT
+- 01_outlier_calls.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT,THRESH
+- 02_promoter_island.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT
+- 03_fig1_main.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT,THRESH
+- 03b_fig1_main_paired.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT,THRESH
+- 03c_fig1_new_layout.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT,THRESH
+- 03d_fig1_variable_outlier_rows.py: import numpy as np, pandas as pd, matplotlib
+- 03e_fig1_restore_old_top_plus_rows.py: import os,sys; HERE=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,HERE); from config import IN,OUT,THRESH
+- 04_outlier_allele_counts.py: 04: how many outlier loci have enough outlier alleles to test methylation (allele counts only; methylation coverage not yet applied).
+- 05_methylation_eligibility.py: 05: which outlier loci are eligible for a methylation test (flank methylation, 1 kb L+R), on the 3,423-locus Figure 1 set.
+- 06_jadhav_funnel.py: 06: supplement figure for the 24 methylated TREs of Jadhav et al. 2024 (Nat Genet 56:2322; Supp Table 3 source column + Fig 1).
+- 07_graded_allele_test.py: 07: graded flank-methylation vs allele-length test (allele level), all variable loci or a subset. See project doc on the graded test.
+- 08_graded_calibrate.py: 08: calibrate the paired (within-person, longer vs shorter haplotype) graded test from 07 output graded_allele_all_v2.csv.
+- 09_artifact_checks.py: 09: artifact checks for the paired (longer vs shorter haplotype) graded methylation signal, on the loci tested in 08.
+- 10_volcano_examples.py: 10: volcano, QQ and example loci for the paired graded methylation test (4,339 loci tested in 08).
+- 11_reporting.py: 11: reporting for the paired graded test: funnel (effect vs SE), QQ stratified by number of het pairs, between-locus effect scale tau by stratum, and 
+- 12_person_covariates.py: 12: person-level covariates for the 11,788 persons in the lrWGS cohort (age, sex, predicted ancestry). Person-level output stays on the Workbench; onl
+- 13_allele_by_ancestry.py: 13: allele-level flank methylation vs repeat length WITHIN each predicted-ancestry group (homozygotes included), adjusted for age, sex and 5 within-gr
+- 13b_ancestry_replication.py: 13b: cross-ancestry replication of the allele-level length-methylation slopes (outputs of 13), plus fixed-effect meta-analysis and heterogeneity.
+- 13c_allele_by_ancestry_cr2.py: 13: allele-level flank methylation vs repeat length WITHIN each predicted-ancestry group (homozygotes included), adjusted for age, sex and 5 within-gr
+- 13d_make_compat_ancestry.py: Per-ancestry table used by Fig 2 (14k): derived from 13c output (LOCI=all OUTNAME=allele_anc_all_cr2.csv).
+- 14b_ancestry_flow.py: 14b: flow chart from the variable set to the ancestry-replicated set. Stages: variable loci -> testable in >=2 ancestry groups -> meta-analysis thresh
+- 14g_flow_volcano_example_features.py: 14g: A flow, B per-ancestry volcano, C meta volcano, D example, E-H feature profile by stage (floor 0.01); three panels (A flow, B volcano, C example 
+- 14k_fig2_ancestry_branch.py: 14g: A flow, B per-ancestry volcano, C meta volcano, D example, E-H feature profile by stage (floor 0.01); three panels (A flow, B volcano, C example 
+- 15_example_loci_ancestry.py: 15: example loci from the ancestry-replicated set (401): flank methylation per haplotype vs repeat length, colored by ancestry group, with per-length 
+- 17a_meta_l2.py: 13b: cross-ancestry replication of the allele-level length-methylation slopes (outputs of 13), plus fixed-effect meta-analysis and heterogeneity.
+- 17b_final_l2.py: 14b: flow chart from the variable set to the ancestry-replicated set. Stages: variable loci -> testable in >=2 ancestry groups -> meta-analysis thresh
+- 18_locus_features_by_idx.py: 18: per-locus promoter/CpG-island/motif features keyed by idx (same definitions as Figure 1; features_lib).
+- 19_outlier_methylation_test.py: 19: first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 20_outlier_examples.py: 20 (examples; reuses 19 loading/fit): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 21_outlier_dose_perm_tiers.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 21b_signonly_hits.py: Re-derive outlier hit flags with the final het rule (sign concordance only; decided 2026-11-25). Input: outlier_methylation_test_v2.csv from 21_outlie
+- 24_cpg_motif_outlier_and_methylation.py: 24: does a CpG in the repeat motif relate to (1) outlier status, (2) length-methylation association? Stratified/adjusted associations (not causal medi
+- 26_step_vs_slope_figure.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 27_three_groups_comparison.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 28_three_groups_examples.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 29_penetrance_classes.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 30_incomplete_penetrance_tracks.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 31_incomplete_penetrance_alleles.py: GRP=1  # 1 = incomplete penetrance, 2 = fully penetrant above onset; run once per class
+- 32_changepoint_new_calls_figure.py: QN=None  # set from changepoint_scan_all_loci.csv (call and not hit)
+- 33_changepoint_procedure_figure.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 34_changepoint_split_plots.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 35_fig2_fig3_allele_plots.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 35b_fig2_fig3_allele_plots_xlength.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 37_overlap_loci_alleles.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 40c_island_composition_motifs_4panel.py: 21 (dose + permutation + tiers; builds on 19): first-pass per-locus test of expanded (outlier) alleles on flank methylation.
+- 42c_fig3_signonly.py: import os,sys
+- 43_fig2_methylation_classes.py: import os,sys
+- 46_show_locus.py: import os,sys,numpy as np,pandas as pd
+- 49_meta_cr2_compare.py: import os,sys,numpy as np,pandas as pd
+- 53_stepgraded_lib.py: import os,sys,numpy as np,pandas as pd
+- 54_supp_outlier_linear.py: import os,sys,numpy as np,pandas as pd
+- 57_rep_sigmoid.py: import os,sys,pickle,numpy as np,pandas as pd
+- 61_rep_sigmoid_v3.py: import os,pickle,numpy as np,pandas as pd
+- 65_eqw.py: import os,sys,pickle,numpy as np,pandas as pd
+- 66_intermediate.py: import os,sys,pickle,numpy as np,pandas as pd
+- 66_make_final_classes.py: Final step-off / graded rule (agreed 2026-11-25). Input: rep_eqw_v1.csv from 65_eqw.py (equal-weight constrained logistic fit per replicated locus).
+- 67_stepoff_rescue.py: import os,sys,pickle,numpy as np,pandas as pd
+- 68_compare_classes.py: import os,sys,pickle
+- 70_fig2_final.py: import os,sys,pickle
+- 70b_fig2_strictbg.py: import os,sys,pickle
+- 71a_fig2v2_top.py: 71a: top row (A-D) of Fig 2 v2 for the primary set. A funnel; B cross-fit shift volcano; C fine-mapping PIPs; D class composition. Output outputs/figs
+- 71b_fig2v2_bottom.py: import os,sys,pickle
+- 71c_fig2v2_compose.py: from PIL import Image
+- 72a_fig2v3_top.py: 71a: top row (A-D) of Fig 2 v2 for the primary set. A funnel; B cross-fit shift volcano; C fine-mapping PIPs; D class composition. Output outputs/figs
+- 72b_fig2v3_bottom.py: import os,sys,pickle
+- 72c_fig2v3_compose.py: from PIL import Image
+- 73_ancestry_paired.py: 73: ancestry-stratified paired test on the 336 repeat-supported primary loci. For each locus the called region (targets.csv lo..hi, flank CpGs only) i
+- 75_fig2v3_ancestry.py: 75: ancestry volcano row for Fig 2 v3 (E-J): per-ancestry paired shift volcanos and inverse-variance meta volcano for the 336 primary loci. Output out
+- 76_fig2v3_convergence.py: 76: ancestry convergence row for Fig 2 v3 (K-O): each group's shift vs the inverse-variance meta of the other four groups (leave-one-out), 336 primary
+- 77_fig3v2_descriptive.py: import os,sys
+- 80_ot_credible_sets_loci123.py: 80: Open Targets 25.09 credible sets (disease GWAS) with lead variant within +-500 kb of each of the 123 loci of interest.
+- 81_str_snp_tagging.py: 81: how well do nearby SNPs (ACAF, short-read WGS) tag the length of each of the 123 loci of interest?
+- 90_cpg_pilot_fetch.py: 90: pilot CpG-resolution methylation for the 123 loci from the AoU v9 per-haplotype pb-CpG-tools beds.
+- 91_cpg_pilot_summarise.py: 91: pool pilot per-CpG methylation by position for the long vs short haplotype (123 loci).
+- 92_cpg_pilot_null.py: 92: label-swap null for the CpG-resolution pilot; what would a 1 kb window screen miss?
+- 93_cpg_locus_acat_regions.py: 93: window-free locus test + data-driven regions from per-CpG methylation (pilot).
+- 94_undercall_carrier_counts.py: 94: size the undercalling check. Per outlier-tested NON-hit locus: carriers of outlier (expanded) alleles (same threshold rule as script 21),
+- 95_undercall_min_person_set.py: 95: minimal person set for the undercalling check. Cap carriers per locus at CAP, matched 1:1 controls (ancestry x sex x age decade),
+- 96_undercall_fetch.py: 90: pilot CpG-resolution methylation for the 123 loci from the AoU v9 per-haplotype pb-CpG-tools beds.
+- 97_undercall_fast_subset.py: 97: fast subset for the undercalling check: NL random non-hit loci with >=10 carriers; per locus up to CAP carriers + CAP matched controls, greedy reu
+- 98_undercall_window_free.py: 98: window-free undercalling test on outlier-tested NON-hit loci (fast subset).
+- 99_cpg_all_variable_fetch.py: 90: pilot CpG-resolution methylation for the 123 loci from the AoU v9 per-haplotype pb-CpG-tools beds.
+- 100_cpg_all_pack.py: 100: pack per-person CpG tsv.gz (hap, chrom, start, end, mod, typ, cov, nmod, nun, disc) from the FUSE-mounted outputs/cpg_all/raw into local compact 
+- 101_cpg_all_window_free.py: 101: window-free per-locus tests on the full CpG-resolution fetch (all persons, all variable loci, +-1 kb), from the packed arrays in ~/cpg_packed.
+- 102_outlier_person_level_check.py: 102: person-level outlier carrier vs non-carrier flank methylation (no haplotype ordering needed).
+- 103_cpg_person_level_window_free.py: 103 (person-level, no haplotype ordering; patched copy of 101): outlier mode with person-level carrier (any TRGT allele >= threshold) vs non-carrier p
+- 104a_extract_candidate_windows.py: 104a: one sequential pass over packed per-person CpG files; extract person-level (both haps summed) CpG rows within +-1 kb of candidate, positive-cont
+- 104b_random_half_replication.py: 104b: random-half replication of person-level carrier-vs-control CpG regions at candidate loci. Region called in half A (same-sign BH q<0.05 run), tes
+- 105_snp_tag_check.py: 105: SNP-tag check of replicated undercall candidates. Per locus: ACAF common SNPs (MAF>=1%) +-250 kb in all long-read persons with short-read WGS; re
+- 106_paired_window_free_v2.py: 106: corrected paired window-free test on all non-hit variable loci (replaces the paired mode of 101/103). Fixes: phasing gap and concordance are in u
+- 106a_hits_extract.py: 106a: one sequential pass over the packed per-person CpG files; for every phased, TRGT-concordant person at every non-hit variable locus, store per-Cp
+- 106a_paired_extract.py: 106a: one sequential pass over the packed per-person CpG files; for every phased, TRGT-concordant person at every non-hit variable locus, store per-Cp
+- 106b_hits_test.py: 106b: per-chromosome paired window-free tests from the 106a rows. Per locus three CpG sets: all, flank (outside TRGT tract), tract (inside). Per-CpG t
+- 106b_paired_test.py: 106b: per-chromosome paired window-free tests from the 106a rows. Per locus three CpG sets: all, flank (outside TRGT tract), tract (inside). Per-CpG t
+- 107_paired_crossfit.py: 107: cross-fitted region test for the corrected paired window-free data (106a rows). Per locus, flank CpGs only (outside the TRGT tract), persons spli
+- 107_paired_crossfit_null.py: 107: cross-fitted region test for the corrected paired window-free data (106a rows). Per locus, flank CpGs only (outside the TRGT tract), persons spli
+- 107c_coverage_balance.py: 107c: coverage-balance requirement for the cross-fit calls. For each locus, long and short coverage summed over the called region CpGs (union of AB an
+- 108a_region_means.py: 108a: person-level region-mean methylation (both haplotypes pooled) over the called region of each retained cross-fit locus (balanced, >=5 CpGs per ha
+- 108b_susie_finemap.py: 108b: SuSiE-style joint fine-mapping per retained cross-fit locus. y = person pooled region-mean methylation over the called region (108a); candidates
+- 108c_susie_step_feature.py: 108c: SuSiE rerun with several repeat codings. Reuses 108b functions. Repeat candidates: summed allele length, long allele length, and indicators long
+- 108d_susie_permnull.py: 108d: permuted-repeat null for the 108c multi-coding SuSiE. At a random set of loci, the person order of the TRGT long/short allele lengths is shuffle
+- 109_label_primary.py: 109: step-off / graded labels for the fine-mapped primary loci, using the agreed 25 Nov rule unchanged: length-level means of flank methylation (lengt
+- 110a_extract_outlier_windows.py: 110a: one sequential pass over packed per-person CpG files; extract person-level (both haps summed) CpG rows within +-1 kb of candidate, positive-cont
+- 110b_outlier_crossfit.py: 110b: random-half replication of person-level carrier-vs-control CpG regions at candidate loci. Region called in half A (same-sign BH q<0.05 run), tes
+- 110c_outlier_calls.py: 110c: call rule for the window-free outlier cross-fit (reads outlier_crossfit_INTERNAL.csv). Call = region called in both halves (>=5 CpGs, set in 110
+- 110d_outlier_susie.py: 110d: SuSiE fine-mapping of window-free outlier cross-fit calls. Reuses 108b (source patched): y = person-level methylation over the called region (ou
+- 120_meth_outliers.py: 120: methylation-first outliers. Haplotype flank methylation vs ancestry-matched locus distribution (robust z + effect floor),
+- 121_fig3v3_methfirst.py: 121: Fig 3 v3, descriptive, methylation-first outliers (Fig 1 untouched). Inputs: cpg_all/meth_outlier_loci_INTERNAL.csv (script 120).
+- 122_fig3v4_methoutliers.py: 122: Fig 3 v4, descriptive. Methylation outliers called on their own (script 120); enrichment for Fig 1 length outliers is the last subpanel. Fig 1 un
+- 123_fig3v5_f1format.py: 123: Fig 3 v5. Methylation outliers on their own; B-F use the Fig 1 J-M format (paired bars + odds ratios); G = enrichment for length outliers (haplot
+- 124_cpg_loss_check.py: 124: CpG-loss check for methylation-first outlier haplotypes. CpG calls per read (fc/n) in the flank window, outlier haplotype vs locus median.
+- 125_meth_outliers_covmatched.py: 125 (coverage-matched: haplotypes within +-15 pct of locus median CpG calls per read): methylation-first outliers. Haplotype flank methylation vs ance
+- 126a_hap_cpg_extract.py: 126a: per-haplotype per-CpG extraction for ALL variable loci (window = repeat +-W, W=1000 as in Fig 2 window-free scripts), from cpg_packed per-person
+- 126b0_index.py: 126b0: per-file locus index for hap_rows2 (rows are sorted by locus j inside each file). Saves hap_rows2_index.npz: files, starts[nf,NJ], ends[nf,NJ]
+- 126g_hap_windows_cov.py: 126f: all-window table, NO halves, W 5..12; window-free methylation-first outlier calls per locus, cross-fit by person halves.
+- 127_len_x_meth_examples.py: 127: length x flank-methylation scatter for example loci (exploration). Per haplotype: length l1/l2 (arrays_hp_len), flank methylation fm/fc. Red = me
+- 127b_windowfree_examples.py: 126b: window-free methylation-first outlier calls per locus, cross-fit by person halves.
+- _cleanup_20261128.py: import os,re,shutil,time,subprocess,concurrent.futures as cf
+- config.py: import os
+- features_lib.py: Outlier feature enrichment (ORs) + class-within-1kb for the outlier set. LABEL = union calls (v3 = new 10x gap) or OLD (validation).
+- figlib.py: Shared figure helpers: palette, aligned panel letters.
+- palette.py: Single source of truth for figure colours, font and saving. Every figure imports this module.
+
+## Archived caller iterations (_archive_scripts/126_caller_iterations): 126b-f, superseded by 126g (window-level, no halves, W 5-12)
+
+## Key data (outputs/cpg_all)
+- hap_rows2/ + hap_rows2_index.npz: per-haplotype CpG rows, flank only, cov>=3 (read by 126g)
+- persons_copy_from_home.txt: person order used by hap_rows2
+- hapoutG_*_win_INTERNAL.csv: per-window outlier counts and covariates (126g full observed pass)
+- _pilot_archive/: pilot outputs (hapout, hapoutC/N/A/W, covmatched); superseded
+- raw/ -> packed by 100_cpg_all_pack.py into ~/cpg_packed (also copied to inputs/old_disk/)
+- outlier_rows, paired_rows, cand_rows, region_means: inputs to Fig 2/Fig 3 scripts
+
+## Inputs copied from the old VM disk: inputs/old_disk/ (cpg_packed, trgt_parsed, cohort_v2)

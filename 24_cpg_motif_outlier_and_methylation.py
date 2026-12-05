@@ -1,0 +1,33 @@
+# 24: does a CpG in the repeat motif relate to (1) outlier status, (2) length-methylation association? Stratified/adjusted associations (not causal mediation).
+import os,numpy as np,pandas as pd,statsmodels.api as sm,statsmodels.formula.api as smf
+D=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/outputs/fig1/")
+F=pd.read_csv(D+"locus_features_by_idx.csv"); O=pd.read_csv(D+"outlier_calls_v4.csv")[["idx","outlier"]]; M=pd.read_csv(D+"allele_anc_meta_v2_l2.csv")
+print("cpg_motif values",F.cpg_motif.value_counts(dropna=False).to_dict(),"| outlier sum",int(O.outlier.sum()),"| n",len(F))
+F["cpg"]=F.cpg_motif.astype(float).fillna(0).astype(int); F["isl"]=F.island_x.fillna(False).astype(int); F["pro"]=F.promoter_x.fillna(False).astype(int); F["msz"]=F.msize.clip(upper=8).astype(int); F["both"]=F.isl*F.pro
+def orci(m,t):
+    b=m.params[t]; ci=m.conf_int().loc[t]; return "OR %.2f (%.2f-%.2f) p=%.2g"%(np.exp(b),np.exp(ci[0]),np.exp(ci[1]),m.pvalues[t])
+print("\n== Q1 outlier vs motif CpG (all variable loci) ==")
+X=F.merge(O,on="idx"); X["out"]=X.outlier.astype(int)
+print("CpG motif x island/promoter crosstab (rows cpg):"); print(pd.crosstab(X.cpg,[X.isl,X.pro]))
+print("outlier rate by cpg:",X.groupby("cpg").out.agg(["mean","sum","count"]).round(3).to_dict("index"))
+print("by motif size:"); print(X.groupby(["msz","cpg"]).out.agg(["mean","count"]).round(3).unstack().to_string())
+m0=smf.logit("out~cpg",X).fit(disp=0); print("crude   cpg:",orci(m0,"cpg"))
+m1=smf.logit("out~cpg+C(msz)",X).fit(disp=0); print("+size   cpg:",orci(m1,"cpg"))
+m2=smf.logit("out~cpg+C(msz)+isl+pro",X).fit(disp=0); print("+size+island+promoter cpg:",orci(m2,"cpg"),"| isl:",orci(m2,"isl"),"| pro:",orci(m2,"pro"))
+m3=smf.logit("out~isl+pro+C(msz)",X).fit(disp=0); print("without cpg: isl",orci(m3,"isl"),"| pro",orci(m3,"pro"))
+print("\n== Q2 length-methylation association (5,651 testable) ==")
+T=M.merge(F,on="idx"); T["rep"]=((T.q0<0.05)&(T.eff_m.abs()>=0.01)&T.agree.astype(bool)).astype(int); T["sig"]=(T.q0<0.05).astype(int); print("replicated",int(T.rep.sum()),"significant",int(T.sig.sum()),"testable",len(T))
+print("rate by cpg (sig, rep):",T.groupby("cpg")[["sig","rep"]].agg(["mean","sum"]).round(3).to_dict("index"))
+print("by size:"); print(T.groupby(["msz","cpg"]).rep.agg(["mean","count"]).round(3).unstack().to_string())
+for nm,f in (("crude","rep~cpg"),("+size","rep~cpg+C(msz)"),("+size+isl+pro","rep~cpg+C(msz)+isl+pro")):
+    m=smf.logit(f,T).fit(disp=0); print("rep ~ %s: cpg %s"%(nm,orci(m,"cpg")))
+mA=smf.logit("rep~isl+pro+C(msz)",T).fit(disp=0); mB=smf.logit("rep~isl+pro+cpg+C(msz)",T).fit(disp=0)
+print("island/promoter ORs without cpg: isl",orci(mA,"isl"),"| pro",orci(mA,"pro")); print("island/promoter ORs with cpg:    isl",orci(mB,"isl"),"| pro",orci(mB,"pro"))
+mI=smf.logit("rep~cpg*(isl+pro)+C(msz)",T).fit(disp=0); print("interaction cpg:isl p=%.3g  cpg:pro p=%.3g"%(mI.pvalues.get("cpg:isl",np.nan),mI.pvalues.get("cpg:pro",np.nan)))
+print("replicated by cpg x island:"); print(T.groupby(["cpg","isl"]).rep.agg(["mean","sum","count"]).round(3).to_string())
+R=T[T.rep==1]; print("\nDirection among replicated (share more-methylated with length):",R.groupby("cpg").apply(lambda g:(g.eff_m>0).mean()).round(3).to_dict(),"| n",R.groupby("cpg").size().to_dict())
+print("median eff_m (signed) replicated:",R.groupby("cpg").eff_m.median().round(3).to_dict(),"| median |eff|:",R.groupby("cpg").eff_m.apply(lambda s:s.abs().median()).round(3).to_dict())
+S=T[T.sig==1]; print("significant: share positive by cpg",S.groupby("cpg").apply(lambda g:(g.eff_m>0).mean()).round(3).to_dict())
+ml=smf.ols("eff_m~cpg+C(msz)",T).fit(cov_type="HC1"); print("all testable: signed eff_m ~ cpg + size: cpg coef %.4f p=%.2g"%(ml.params["cpg"],ml.pvalues["cpg"]))
+ma=smf.ols("I(abs(eff_m))~cpg+C(msz)",T).fit(cov_type="HC1"); print("all testable: |eff_m| ~ cpg + size: cpg coef %.4f p=%.2g"%(ma.params["cpg"],ma.pvalues["cpg"]))
+print("done")
