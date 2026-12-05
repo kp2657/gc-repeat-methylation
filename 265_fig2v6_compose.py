@@ -7,7 +7,7 @@ def get(n,size=(1359,700)):
     p=F+n
     return trim(Image.open(p)) if os.path.exists(p) else Image.new("RGB",size,"#F4F4F4")
 W=2280;pad=70
-A=get("fig2v6_A.png");B=get("fig2v6_B.png");C=get("fig2v6_C.png");Dd=get("fig2v6_D.png",(1110,900));E=get("fig2v6_E.png",(1110,900));Fp=get("fig2v5_F.png",(1110,900));Gp=get("fig2v5_G.png",(1110,900));HK=get("fig2v5_HK.png",(2280,860))
+A=get("fig2v6_A.png");B=get("fig2v6_B.png");C=get("fig2v6_C.png");Dd=get("fig2v6_D.png",(1110,900));E=get("fig2v6_E.png",(1110,900));Fp=get("fig2v5_F.png",(1110,900));Gp=get("fig2v5_G.png",(1110,900));HK=get("fig2v6_HK.png",(2280,860))
 fb=ImageFont.truetype(D+"fonts/NimbusSans-Bold.otf",50);fh=ImageFont.truetype(D+"fonts/NimbusSans-Bold.otf",34)
 HK=HK.resize((W,int(HK.height*W/HK.width)),Image.LANCZOS)
 rx=A.width+pad+60

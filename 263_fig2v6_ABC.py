@@ -22,7 +22,7 @@ bw,bh,gap=26,9.5,7.6;top=97;n=len(FUN)
 fig,ax=plt.subplots(figsize=(3.4,4.4));ax.set_xlim(-1,92);ax.set_ylim(0,100);ax.axis("off")
 for i,(cnt,lab,rule) in enumerate(FUN):
     y0=top-(i+1)*bh-i*gap;last=i==n-1
-    ax.add_patch(FancyBboxPatch((0,y0),bw,bh,boxstyle="round,pad=0,rounding_size=1.5",fc="#D9D9D9" if last else "#F2F2F2",ec="#333333" if last else "#8C8C8C",lw=0.7))
+    ax.add_patch(FancyBboxPatch((0,y0),bw,bh,boxstyle="round,pad=0,rounding_size=1.5",fc="#CCE3F0" if last else "#F2F2F2",ec="#0072B2" if last else "#8C8C8C",lw=0.7))
     ax.text(bw/2,y0+bh*0.68,format(cnt,","),ha="center",va="center",fontsize=8,fontweight="bold")
     ax.text(bw/2,y0+bh*0.28,lab,ha="center",va="center",fontsize=7,linespacing=1.1)
     if i<n-1:
