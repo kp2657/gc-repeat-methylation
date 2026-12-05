@@ -12,14 +12,14 @@ C=H+"outputs/cpg_all/";F=H+"outputs/figs/"
 fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv");N_FINAL=len(fin)
 rep=pd.read_csv(C+"fig2_eta10_replicated_INTERNAL.csv");N_REP=int(pd.read_csv(C+"fig2_rep4_INTERNAL.csv").rep.sum())
 CN=pd.read_csv(C+"fig2_funnel_counts_INTERNAL.csv").set_index("step").n  # from 263a (no typed counts)
-FUN=[(int(CN.variable),"variable GC-rich repeats","at least 4 distinct allele lengths in cohort"),
-(int(CN.assessable),"assessable","at least 4 allele lengths with more than 3 haplotypes"),
+FUN=[(int(CN.variable),"variable repeats","at least 4 distinct allele lengths in cohort"),
+(int(CN.assessable),"assessable","at least 4 allele lengths,\nmore than 3 haplotypes each"),
 (int(CN.detected),"detected","length effect on methylation, permutation P<0.05"),
 (int(CN.substantial),"substantial","eta-squared at least 0.10, permutation P<0.05"),
-(N_REP,"replicated","same direction in every tested ancestry; meta-analysis BH q<0.05"),
+(N_REP,"replicated","same direction in every tested ancestry;\nmeta-analysis q<0.05"),
 (N_FINAL,"SuSiE-supported","repeat length PIP>0.95")]
 bw,bh,gap=26,9.5,7.6;top=97;n=len(FUN)
-fig,ax=plt.subplots(figsize=(3.4,4.4));ax.set_xlim(-1,80);ax.set_ylim(0,100);ax.axis("off")
+fig,ax=plt.subplots(figsize=(3.4,4.4));ax.set_xlim(-1,92);ax.set_ylim(0,100);ax.axis("off")
 for i,(cnt,lab,rule) in enumerate(FUN):
     y0=top-(i+1)*bh-i*gap;last=i==n-1
     ax.add_patch(FancyBboxPatch((0,y0),bw,bh,boxstyle="round,pad=0,rounding_size=1.5",fc="#D9D9D9" if last else "#F2F2F2",ec="#333333" if last else "#8C8C8C",lw=0.7))
@@ -33,7 +33,7 @@ fig.savefig(F+"fig2v6_A.png",dpi=300);plt.close(fig)
 def level_panel(j,title,fn,col):
     d=pd.read_csv(H+"outputs/run_2026-12-01/lvl_unc/%d.csv"%j,index_col=0);d=d[d.n>3].sort_index()
     p=(d.m/d.c).values
-    fig,ax=plt.subplots(figsize=(2.6,1.9))
+    fig,ax=plt.subplots(figsize=(3.9,2.05))
     ax.scatter(d.index,p,s=14,color=col,lw=0,zorder=3)
     ax.set_ylim(-0.03,1.03);ax.set_xlabel("Repeat units",fontsize=7);ax.set_ylabel("Region methylation",fontsize=7)
     ax.set_title(title,fontsize=7,loc="left",color=col,fontweight="bold",pad=2)
