@@ -39,7 +39,7 @@ for k in range(5):
     ok=(d["n_%d"%k].fillna(0)>=100).values&np.isfinite(d["se_%d"%k].values)&(d["se_%d"%k].values>0)
     w=np.where(ok,1/np.where(ok,d["se_%d"%k].values,1)**2,0);num+=w*np.nan_to_num(d["beta_%d"%k].values);den+=w
 mb=num/np.maximum(den,1e-12);mz=mb*np.sqrt(den)
-fig,ax=plt.subplots(figsize=(3.7,3.0))
+fig,ax=plt.subplots(figsize=(2.6,3.0))
 YMAX=5e4;vol(ax,mb,nlp(mz),d.rep.values,s=3);ax.set_xlim(-1,1)
 ax.set_xlabel("Signed slope of methylation on repeat length\n(meta-analysis; negative = methylation falls with length)",fontsize=7);ax.set_ylabel("-log10 P (meta-analysis)",fontsize=7)
 ax.text(0.03,0.96,"%s of %s testable loci replicate"%(format(NR,","),format(NT,",")),transform=ax.transAxes,ha="left",va="top",fontsize=7)
