@@ -22,10 +22,10 @@ def vol(ax,x,y,ps,s=2):
     ax.axhline(-np.log10(0.05),color="0.3",lw=.6,ls="--");ax.axvline(0,color="0.6",lw=.5);ax.set_yscale("log");ax.set_ylim(0.3,YMAX)
     ax.tick_params(labelsize=7,length=2);[ax.spines[k].set_visible(False) for k in ("top","right")]
 fig,axs=plt.subplots(2,3,figsize=(3.7,3.0));axs=axs.ravel()
-XL="Methylation difference"
+XL="Signed slope"
 for k,nm in enumerate(AN):
     ax=axs[k];ok=(d["n_%d"%k].fillna(0)>=100).values&np.isfinite(d["se_%d"%k].values)
-    x=(d["beta_%d"%k]*d.dsign).values;y=nlp(d["z_%d"%k].values)
+    x=d["beta_%d"%k].values;y=nlp(d["z_%d"%k].values)
     ps=d.rep.values&(d["z_%d"%k].values*d.dsign.values>1.96)
     vol(ax,x[ok],y[ok],ps[ok]);ax.set_xlim(-1,1)
     ax.set_title("%s (%s loci)"%(nm,format(int(ok.sum()),",")),fontsize=7,pad=2)
@@ -40,8 +40,8 @@ for k in range(5):
     w=np.where(ok,1/np.where(ok,d["se_%d"%k].values,1)**2,0);num+=w*np.nan_to_num(d["beta_%d"%k].values);den+=w
 mb=num/np.maximum(den,1e-12);mz=mb*np.sqrt(den)
 fig,ax=plt.subplots(figsize=(3.7,3.0))
-YMAX=5e4;vol(ax,mb*d.dsign.values,nlp(mz),d.rep.values,s=3);ax.set_xlim(-1,1)
-ax.set_xlabel("Methylation difference, longest vs shortest alleles\n(meta-analysis, discovery direction)",fontsize=7);ax.set_ylabel("-log10 P (meta-analysis)",fontsize=7)
+YMAX=5e4;vol(ax,mb,nlp(mz),d.rep.values,s=3);ax.set_xlim(-1,1)
+ax.set_xlabel("Signed slope of methylation on repeat length\n(meta-analysis; negative = methylation falls with length)",fontsize=7);ax.set_ylabel("-log10 P (meta-analysis)",fontsize=7)
 ax.text(0.03,0.96,"%s of %s testable loci replicate"%(format(NR,","),format(NT,",")),transform=ax.transAxes,ha="left",va="top",fontsize=7)
 fig.tight_layout(pad=0.4);fig.savefig(F+"fig2v6_E.png",dpi=300);plt.close(fig)
 print("ymax",float(nlp(mz).max()))
