@@ -11,7 +11,7 @@ sp=importlib.util.spec_from_file_location("h2",HERE+"267_hmm2_calibrate.py");h2=
 # person list. Loci without filtered calls raised KeyError (1,455 loci in the first g292b pass). Default to an empty call set.
 import collections as _co
 h2.b.g=_co.defaultdict(lambda: pd.DataFrame(columns=["idx","person","hap"]),h2.b.g)
-SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=5;MINPERS=3
+SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=5;MINPERS=3;MINOBS=float(os.environ.get('MINOBS','0.5'))
 OUTD=HERE+"outputs/cpg_all/"+os.environ.get("OUTD","g292")+"/";os.makedirs(OUTD,exist_ok=True)
 D=HERE+"outputs/run_2026-12-01/"
 if os.environ.get("UNIV","fig2")=="fig1":   # Fig 1 variable repeats (00_variable_set.py -> fig1/variable_repeat_flags.csv; 11,261)
@@ -40,7 +40,9 @@ def gap(x,gain):
     if best is None: return None,h
     return float(e[best+1] if gain else e[best]),h
 
-loci=sorted(K.idx.unique());mine=[j for k,j in enumerate(loci) if k%NS==SH]
+loci=sorted(K.idx.unique())
+if os.environ.get("LOCIFILE"): _L=set(pd.read_csv(os.environ["LOCIFILE"]).idx);loci=[j for j in loci if j in _L]   # restrict to a locus list
+mine=[j for k,j in enumerate(loci) if k%NS==SH]
 RF=OUTD+"g292_regions_s%d_INTERNAL.csv"%SH;OF=OUTD+"g292_outliers_s%d_INTERNAL.csv"%SH
 done=set(pd.read_csv(RF).idx) if os.path.exists(RF) else set()
 print("universe",len(U),"call loci",len(loci),"shard",SH,"todo",len(mine)-len(done),flush=True)
@@ -64,7 +66,8 @@ for j in mine:
                 if len(inw)<5:
                     if len(cf)<5: continue
                     w5=np.convolve(cf,np.ones(5),"valid");s0=int(np.argmax(w5));inw=np.arange(s0,s0+5)
-                rm=np.nanmean(f[:,inw],1);ok=~np.isnan(rm)
+                nobs=np.isfinite(f[:,inw]).sum(1);rm=np.nanmean(f[:,inw],1)
+                ok=nobs>=max(3,int(np.ceil(MINOBS*len(inw))))   # allele assessed only if >=MINOBS of region CpGs (and >=3) observed; low-observation alleles gave spurious 0/1 region means
                 if ok.sum()<50: continue
                 gain=np.nanmedian(rm[ok])<=0.5;tc,h=gap(rm[ok],gain)
                 out=ok&((rm>=tc) if gain else (rm<=tc)) if tc is not None else np.zeros(len(uh),bool)
