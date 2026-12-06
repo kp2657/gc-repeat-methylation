@@ -10,7 +10,7 @@ H=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/p
 C=H+"outputs/cpg_all/";F=H+"outputs/figs/"
 # counts: verified from tables where possible; others recorded 2026-12-04 (see PROJECT-INDEX)
 fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv");N_FINAL=len(fin)
-rep=pd.read_csv(C+"fig2_eta10_replicated_INTERNAL.csv");N_REP=int(pd.read_csv(C+"fig2_rep4_INTERNAL.csv").rep.sum())
+N_REP=int(pd.read_csv(C+"fig2_rep4_INTERNAL.csv").rep.sum())
 CN=pd.read_csv(C+"fig2_funnel_counts_INTERNAL.csv").set_index("step").n  # from 263a (no typed counts)
 FUN=[(int(CN.variable),"variable repeats","at least 4 distinct allele lengths in cohort"),
 (int(CN.assessable),"assessable","at least 4 allele lengths,\nmore than 3 haplotypes each"),
