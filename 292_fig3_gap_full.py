@@ -8,11 +8,17 @@ HERE=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_censu
 import numpy as np,pandas as pd
 sp=importlib.util.spec_from_file_location("h2",HERE+"267_hmm2_calibrate.py");h2=importlib.util.module_from_spec(sp);sp.loader.exec_module(h2)
 SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=5;MINPERS=3
-OUTD=HERE+"outputs/cpg_all/g292/";os.makedirs(OUTD,exist_ok=True)
+OUTD=HERE+"outputs/cpg_all/"+os.environ.get("OUTD","g292")+"/";os.makedirs(OUTD,exist_ok=True)
 D=HERE+"outputs/run_2026-12-01/"
-t=pd.read_csv(D+"taxonomy_final218_INTERNAL.csv").merge(pd.read_csv(D+"ndistinct_all_INTERNAL.csv")[["idx","nd"]],on="idx")
-U=set(t[t.nd>=4].idx)
-K=pd.read_csv(h2.CA+"run141_137k_all_calls_INTERNAL.csv")
+if os.environ.get("UNIV","fig2")=="fig1":   # Fig 1 variable repeats (00_variable_set.py -> fig1/variable_repeat_flags.csv; 11,261)
+    from config import OUT as _OUT
+    _v=pd.read_csv(_OUT+"fig1/variable_repeat_flags.csv");U=set(_v[_v.variable==1].bed_idx)
+else:   # provisional: Fig 2 variable set (11,258)
+    t=pd.read_csv(D+"taxonomy_final218_INTERNAL.csv").merge(pd.read_csv(D+"ndistinct_all_INTERNAL.csv")[["idx","nd"]],on="idx")
+    U=set(t[t.nd>=4].idx)
+# CALLS: run141_all = extended depth-aware run calls, unfiltered (141a; 1,506,152 calls, 9,588 loci).
+#        run141_137k_all = after per-call reference filter (135b) and 5% mode filter (137b) (provisional run).
+K=pd.read_csv(h2.CA+os.environ.get("CALLS","run141_137k_all")+"_calls_INTERNAL.csv",usecols=["idx","dir","start","end","person","hap"])
 K=K[K.idx.isin(U)]
 NB=25;MINCL=10;MAXFRAC=0.05;GAPF=0.5
 def gap(x,gain):
