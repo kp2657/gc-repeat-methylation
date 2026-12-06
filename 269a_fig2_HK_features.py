@@ -1,11 +1,12 @@
-# 269a Fig 2 H-K data: genomic feature enrichment of the final 230 vs the other assessable loci (10,717 minus 230). Writes fig2_HK_features_INTERNAL.csv
+# 269a Fig 2 H-K data: genomic feature enrichment of the final 230 vs the other variable repeats (11,258 minus final). Writes fig2_HK_features_INTERNAL.csv
 import os,sys,numpy as np,pandas as pd
 HERE=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/");sys.path.insert(0,HERE)
 from config import IN,OUT
 from scipy.stats import fisher_exact
 C=HERE+"outputs/cpg_all/";D=HERE+"outputs/run_2026-12-01/"
 t=pd.read_csv(D+"taxonomy_final218_INTERNAL.csv").merge(pd.read_csv(D+"ndistinct_all_INTERNAL.csv")[["idx","nd"]],on="idx")
-ass=t[(t.nd>=4)&(t.nlen>=4)];fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv");assert len(ass)==10717 and fin.idx.isin(ass.idx).all()
+# background = all Fig 1 variable repeats (assessable step dropped 2026-12-06)
+ass=t[(t.nd>=4)];fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv");assert len(ass)==11258 and fin.idx.isin(ass.idx).all()
 bed=[l.rstrip().split("\t") for l in open(IN+"trgt_v2/adv12034.trgt.bed")]
 ann=pd.read_csv(OUT+"fig1/screened_locus_features_gencode.csv")
 key=pd.Series(range(len(ann)),index=pd.MultiIndex.from_arrays([ann.chrom,ann.start_0based]))

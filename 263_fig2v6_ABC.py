@@ -13,7 +13,6 @@ fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv");N_FINAL=len(fin)
 N_REP=int(pd.read_csv(C+"fig2_rep4_INTERNAL.csv").rep.sum())
 CN=pd.read_csv(C+"fig2_funnel_counts_INTERNAL.csv").set_index("step").n  # from 263a (no typed counts)
 FUN=[(int(CN.variable),"variable repeats","at least 4 distinct allele lengths in cohort"),
-(int(CN.assessable),"assessable","at least 4 allele lengths,\nmore than 3 haplotypes each"),
 (int(CN.detected),"detected","length effect on methylation, permutation P<0.05;\nat least 4 lengths within the region"),
 (int(CN.substantial),"substantial","eta-squared at least 0.10, permutation P<0.05"),
 (N_REP,"replicated","same direction in every tested ancestry\n(at least 100 alleles each); meta-analysis q<0.05"),

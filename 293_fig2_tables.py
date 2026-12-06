@@ -8,7 +8,7 @@ NMIN=int(os.environ.get("NMIN","100"));NCOL=os.environ.get("NCOL","n")   # ancsl
 # The existing fig2_rep4 (730 testable / 692 replicated) is reproduced with n_k>=100, i.e. >=100 ALLELES per ancestry (np_k>=100 gives 729).
 # 266 itself fits a slope only if an ancestry has >=30 alleles from >=10 persons.;PIP=0.95
 t=pd.read_csv(D+"taxonomy_final218_INTERNAL.csv").merge(pd.read_csv(D+"ndistinct_all_INTERNAL.csv")[["idx","nd"]],on="idx")
-var=t[t.nd>=4];ass=var[var.nlen>=4]
+var=t[t.nd>=4];ass=var  # 2026-12-06: assessable (nlen>=4) step dropped; detection already needs >=4 lengths in the window
 P=pd.read_csv(C+"permscan_final_INTERNAL.csv").drop_duplicates("idx")
 E=pd.concat([pd.read_csv(f) for f in sorted(glob.glob(D+"eta226f_s*_INTERNAL.csv"))]).drop_duplicates("idx")
 # detected: permutation p<0.05 AND >=4 length levels (with >3 haplotypes) inside the permscan window (n_len_e from 226f)

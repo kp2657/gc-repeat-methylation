@@ -28,12 +28,12 @@ R1=[("pct_ass",CA_),("pct_rep",CR)];C1=[("rep_vs_ass",CR)]
 R2=[("pct_ass",CA_),("pct_rep",CR),("pct_susie",CS)];C2=[("susie_vs_ass",CS),("susie_vs_rep",BLK)]
 R2=[("pct_ass",CA_),("pct_susie",CS)];C2=[("susie_vs_ass",CS)]  # 2026-12-06: SuSiE-supported vs assessable only (Kenneth)
 bs,cs=R2,C2
-bars(axs[0],EL,bs,"Genomic element");forest(axs[1],EL,cs);bars(axs[2],MO,bs,"Repeat motif (>=1% of assessable loci)");forest(axs[3],MO,cs)
+bars(axs[0],EL,bs,"Genomic element");forest(axs[1],EL,cs);bars(axs[2],MO,bs,"Repeat motif (>=1% of variable repeats)");forest(axs[3],MO,cs)
 for a,t in zip(axs.ravel(),"FGHI"):a.text(-0.08,1.14,t,transform=a.transAxes,fontsize=10,fontweight="bold",va="bottom",ha="right")
 P=lambda c,l:Patch(color=c,label=l);Ln=lambda c,l:Line2D([],[],color=c,marker="o",ms=4,lw=0.7,label=l);OP=Line2D([],[],color="#555555",marker="o",ms=4,mfc="white",lw=0,label="open: BH q >= 0.05")
 fig.subplots_adjust(left=0.1,right=0.99,top=0.88,bottom=0.32)
-H1=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),Ln(CR,"Replicated vs other assessable"),OP]
-H2=[P(CA_,"Assessable (10,717)"),P(CS,"SuSiE-supported (%d)"%N_FIN),Ln(CS,"SuSiE-supported vs other assessable"),OP]
+H1=[P(CA_,"Variable repeats (11,258)"),P(CR,"Replicated (692)"),Ln(CR,"Replicated vs other variable repeats"),OP]
+H2=[P(CA_,"Variable repeats (11,258)"),P(CS,"SuSiE-supported (%d)"%N_FIN),Ln(CS,"SuSiE-supported vs other variable repeats"),OP]
 fig.canvas.draw()
 for hh,nc in ((H2,4),):
     y0=min(axs[k].get_position().y0 for k in range(4))
