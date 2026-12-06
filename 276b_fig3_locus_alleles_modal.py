@@ -15,17 +15,17 @@ inreg=np.arange(inreg.min(),inreg.max()+1)
 c0=max(inreg[0]-12,0);c1=min(inreg[-1]+13,len(up));cols=np.arange(c0,c1);cols=np.array([c for c in cols if np.isfinite(f[:,c]).mean()>=0.5]);ii=[i for i,c in enumerate(cols) if c in set(inreg)]
 print("region CpGs",len(inreg),"bp",int(up[inreg[0]]),int(up[inreg[-1]]),"shown",len(cols))
 r=R.reindex(uh);has=r.rule_class.notna().values&(np.isfinite(f[:,inreg]).sum(1)>=max(3,int(0.6*len(inreg))))
-out=(r.rule_class.values=="outlier")&has;sub=(r.subthreshold.values==True)&~out&has;ref=has&~out&~sub
+out=(r.rule_class.values=="outlier")&has;sub=(r.subthreshold.values==True)&~out&has;ref=has&~out
 pr=np.nanmean(f[ref][:,inreg],0);d=np.nanmean(f[:,inreg]-pr[None,:],axis=1)
 G="#009E73";L="#CC79A7";I="#E69F00";Rg="#7a7a7a"
-cls=[("Reference",ref,Rg,60),("Intermediate (sub-threshold)",sub,I,30),("Outlier: loss",out&(d<0),L,30),("Outlier: gain",out&(d>=0),G,30)]
+cls=[("Reference",ref,Rg,60),("Outlier: loss",out&(d<0),L,30),("Outlier: gain",out&(d>=0),G,30)]
 rng=np.random.default_rng(5);fig=plt.figure(figsize=(7.5,8.2));gs=fig.add_gridspec(5,2,height_ratios=[2.2,3,1.5,1.5,1.5],width_ratios=[40,1],hspace=0.12,wspace=0.04)
 at=fig.add_subplot(gs[0,0]);xs=np.arange(len(cols));at.axvspan(ii[0]-.5,ii[-1]+.5,color="#cccccc",alpha=.25,lw=0)
 for nme,mk,col,_ in cls:
     if mk.sum()<1:continue
     at.plot(xs,np.nanmean(f[mk][:,cols],0),color=col,lw=1.6,label="%s (n=%d)"%(nme,mk.sum()))
     if nme=="Reference":at.fill_between(xs,np.nanpercentile(f[mk][:,cols],25,0),np.nanpercentile(f[mk][:,cols],75,0),color="#BDBDBD",alpha=.5,lw=0)
-at.set_ylim(0,1);at.set_ylabel("Methylation (mean)",fontsize=7);at.set_xticks([]);at.legend(fontsize=6,frameon=False,ncol=2,loc="upper right");at.tick_params(labelsize=6);[at.spines[s].set_visible(False) for s in ("top","right")]
+at.set_ylim(0,1);at.set_ylabel("Methylation (mean)",fontsize=7);at.set_xticks([]);at.legend(fontsize=6,frameon=False,ncol=1,loc="upper left",bbox_to_anchor=(1.01,1.0));at.tick_params(labelsize=6);[at.spines[s].set_visible(False) for s in ("top","right")]
 at.set_title("Locus %d: called region (shaded) plus 12 flanking CpGs; band = reference IQR"%j,fontsize=7,loc="left")
 axes=[fig.add_subplot(gs[1+i,0]) for i in range(4)]
 for a,(nme,mk,col,N) in zip(axes,cls):
