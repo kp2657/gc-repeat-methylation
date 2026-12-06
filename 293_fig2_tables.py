@@ -4,7 +4,9 @@ import os,glob,numpy as np,pandas as pd
 from statsmodels.stats.multitest import multipletests
 PIP=0.95   # SuSiE repeat PIP threshold (Fig 2 final set)
 H=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/");C=H+"outputs/cpg_all/";D=H+"outputs/run_2026-12-01/"
-NMIN=int(os.environ.get("NMIN","100"));NCOL=os.environ.get("NCOL","n")   # per-ancestry n_k (matches fig2_rep4: 730 testable, 692 replicated);PIP=0.95
+NMIN=int(os.environ.get("NMIN","100"));NCOL=os.environ.get("NCOL","n")   # ancslope4 (script 266): n_k = alleles (haplotypes) with a region mean in ancestry k; np_k = distinct persons.
+# The existing fig2_rep4 (730 testable / 692 replicated) is reproduced with n_k>=100, i.e. >=100 ALLELES per ancestry (np_k>=100 gives 729).
+# 266 itself fits a slope only if an ancestry has >=30 alleles from >=10 persons.;PIP=0.95
 t=pd.read_csv(D+"taxonomy_final218_INTERNAL.csv").merge(pd.read_csv(D+"ndistinct_all_INTERNAL.csv")[["idx","nd"]],on="idx")
 var=t[t.nd>=4];ass=var[var.nlen>=4]
 P=pd.read_csv(C+"permscan_final_INTERNAL.csv").drop_duplicates("idx")
