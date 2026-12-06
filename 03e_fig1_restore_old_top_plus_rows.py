@@ -176,6 +176,7 @@ def tab(a,b,names,masks):
     return pd.DataFrame(r,columns=['name','pa','pb','OR','lo','hi','p'])
 def motifs(a,b,thr=1.0):
     c=pd.Series(mot[a]).value_counts()/a.sum()*100; c2=pd.Series(mot[b]).value_counts()/b.sum()*100
+    c=c.sort_index().sort_values(ascending=False,kind='stable'); c2=c2.sort_index().sort_values(ascending=False,kind='stable')   # deterministic order for tied motifs
     keep=[k for k in set(c.index)|set(c2.index) if k and (c.get(k,0)>=thr or c2.get(k,0)>=thr)]
     keep=sorted(keep,key=lambda k:-max(c.get(k,0),c2.get(k,0)))[:14]
     return keep,[mot==k for k in keep]

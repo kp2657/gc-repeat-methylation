@@ -1,6 +1,7 @@
 #!/bin/sh
 # Figure 2 final: run in order from the pipeline folder. Panels -> outputs/figs/fig2_final_draft.(png|pdf)
 cd "$(dirname "$0")"
+export PYTHONHASHSEED=0   # deterministic ordering of tied categories (Fig S1 motif rows differed run to run without it)
 python -u 263a_fig2_funnel_counts.py 2>/dev/null || ls 263a* >/dev/null   # funnel counts -> outputs/cpg_all/fig2_funnel_counts_INTERNAL.csv
 python -u 263_fig2v6_ABC.py        # A funnel (230 box blue)
 python -u 264_fig2v6_DE.py         # meta volcano (E in v6, B in final) + per-ancestry volcanoes (D in v6, C in final), signed slope
