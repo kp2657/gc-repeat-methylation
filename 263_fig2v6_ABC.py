@@ -14,9 +14,9 @@ rep=pd.read_csv(C+"fig2_eta10_replicated_INTERNAL.csv");N_REP=int(pd.read_csv(C+
 CN=pd.read_csv(C+"fig2_funnel_counts_INTERNAL.csv").set_index("step").n  # from 263a (no typed counts)
 FUN=[(int(CN.variable),"variable repeats","at least 4 distinct allele lengths in cohort"),
 (int(CN.assessable),"assessable","at least 4 allele lengths,\nmore than 3 haplotypes each"),
-(int(CN.detected),"detected","length effect on methylation, permutation P<0.05"),
+(int(CN.detected),"detected","length effect on methylation, permutation P<0.05;\nat least 4 lengths within the region"),
 (int(CN.substantial),"substantial","eta-squared at least 0.10, permutation P<0.05"),
-(N_REP,"replicated","same direction in every tested ancestry;\nmeta-analysis q<0.05"),
+(N_REP,"replicated","same direction in every tested ancestry\n(at least 100 alleles each); meta-analysis q<0.05"),
 (N_FINAL,"SuSiE-supported","repeat length PIP>0.95")]
 bw,bh,gap=26,9.5,7.6;top=97;n=len(FUN)
 fig,ax=plt.subplots(figsize=(3.4,4.4));ax.set_xlim(-1,92);ax.set_ylim(0,100);ax.axis("off")
