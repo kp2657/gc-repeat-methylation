@@ -10,7 +10,7 @@ EL=["Promoter","5\u2032 UTR","Exon","Intron","3\u2032 UTR","Intergenic","CpG isl
 MO=[f for f in T.index if f not in EL]
 plt.rcParams.update({"font.size":8,"axes.linewidth":0.5,"pdf.fonttype":42})
 CA_,CR,CS="#B3B3B3","#56B4E9","#0072B2";BLK="#222222"
-fig,axs=plt.subplots(2,4,figsize=(7.6,5.6),gridspec_kw=dict(width_ratios=[1.15,0.85,1.15,0.85],wspace=1.0,hspace=0.55))
+fig,axs=plt.subplots(1,4,figsize=(7.6,2.9),gridspec_kw=dict(width_ratios=[1.15,0.85,1.15,0.85],wspace=1.0,hspace=0.55))
 def bars(a,fe_,series,title):
     y=np.arange(len(fe_))[::-1];n=len(series);w=0.8/n
     for i,(key,col) in enumerate(series):a.barh(y+(n-1)/2*w-i*w,T.loc[fe_,key],w*0.92,color=col,lw=0)
@@ -26,15 +26,16 @@ def forest(a,fe_,cmps):
     for s in("top","right"):a.spines[s].set_visible(False)
 R1=[("pct_ass",CA_),("pct_rep",CR)];C1=[("rep_vs_ass",CR)]
 R2=[("pct_ass",CA_),("pct_rep",CR),("pct_susie",CS)];C2=[("susie_vs_ass",CS),("susie_vs_rep",BLK)]
-for r,(bs,cs) in enumerate(((R1,C1),(R2,C2))):
-    bars(axs[r,0],EL,bs,"Genomic element");forest(axs[r,1],EL,cs);bars(axs[r,2],MO,bs,"Repeat motif (>=1% of assessable loci)");forest(axs[r,3],MO,cs)
-for a,t in zip(axs.ravel(),"FGHIJKLM"):a.text(-0.08,1.14,t,transform=a.transAxes,fontsize=10,fontweight="bold",va="bottom",ha="right")
+R2=[("pct_ass",CA_),("pct_susie",CS)];C2=[("susie_vs_ass",CS)]  # 2026-12-06: SuSiE-supported vs assessable only (Kenneth)
+bs,cs=R2,C2
+bars(axs[0],EL,bs,"Genomic element");forest(axs[1],EL,cs);bars(axs[2],MO,bs,"Repeat motif (>=1% of assessable loci)");forest(axs[3],MO,cs)
+for a,t in zip(axs.ravel(),"FGHI"):a.text(-0.08,1.14,t,transform=a.transAxes,fontsize=10,fontweight="bold",va="bottom",ha="right")
 P=lambda c,l:Patch(color=c,label=l);Ln=lambda c,l:Line2D([],[],color=c,marker="o",ms=4,lw=0.7,label=l);OP=Line2D([],[],color="#555555",marker="o",ms=4,mfc="white",lw=0,label="open: BH q >= 0.05")
-fig.subplots_adjust(hspace=1.05,left=0.1,right=0.99,top=0.95,bottom=0.12)
+fig.subplots_adjust(left=0.1,right=0.99,top=0.88,bottom=0.32)
 H1=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),Ln(CR,"Replicated vs other assessable"),OP]
-H2=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),P(CS,"SuSiE-supported (%d)"%N_FIN),Ln(CS,"SuSiE vs other assessable"),Ln(BLK,"SuSiE vs other replicated"),OP]
+H2=[P(CA_,"Assessable (10,717)"),P(CS,"SuSiE-supported (%d)"%N_FIN),Ln(CS,"SuSiE-supported vs other assessable"),OP]
 fig.canvas.draw()
-for r,(hh,nc) in enumerate(((H1,4),(H2,3))):
-    y0=min(axs[r,k].get_position().y0 for k in range(4))
-    fig.legend(handles=hh,loc="upper center",ncol=nc,frameon=False,fontsize=7,bbox_to_anchor=(0.55,y0-0.065),handlelength=1.4,columnspacing=1.6)
+for hh,nc in ((H2,4),):
+    y0=min(axs[k].get_position().y0 for k in range(4))
+    fig.legend(handles=hh,loc="upper center",ncol=nc,frameon=False,fontsize=7,bbox_to_anchor=(0.55,y0-0.17),handlelength=1.4,columnspacing=1.6)
 fig.savefig(D+"outputs/figs/fig2v6_HK.png",dpi=300,bbox_inches="tight",pad_inches=0.05);print("saved")
