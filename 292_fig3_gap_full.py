@@ -7,6 +7,10 @@ warnings.filterwarnings("ignore")
 HERE=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/");sys.path.insert(0,HERE);os.chdir(HERE)
 import numpy as np,pandas as pd
 sp=importlib.util.spec_from_file_location("h2",HERE+"267_hmm2_calibrate.py");h2=importlib.util.module_from_spec(sp);sp.loader.exec_module(h2)
+# h2.matrix -> build_XY (153a) looks up the locus in the FILTERED call table (run141_137k) only to label called alleles; matrix() uses just the
+# person list. Loci without filtered calls raised KeyError (1,455 loci in the first g292b pass). Default to an empty call set.
+import collections as _co
+h2.b.g=_co.defaultdict(lambda: pd.DataFrame(columns=["idx","person","hap"]),h2.b.g)
 SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=5;MINPERS=3
 OUTD=HERE+"outputs/cpg_all/"+os.environ.get("OUTD","g292")+"/";os.makedirs(OUTD,exist_ok=True)
 D=HERE+"outputs/run_2026-12-01/"
