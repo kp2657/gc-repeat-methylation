@@ -1,0 +1,2 @@
+cd ~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline
+for L in 1802 5395 4370 3083; do LOCUS=$L RULE=rule283_for_view_INTERNAL.csv python -u 276b_fig3_locus_alleles_modal.py > logs/v283b_$L.log 2>&1; done
