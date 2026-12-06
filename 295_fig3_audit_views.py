@@ -7,6 +7,17 @@ OUTD=os.environ.get("OUTD","g292");G=H+"outputs/cpg_all/"+OUTD+"/";SEED=int(os.e
 A=pd.read_csv(G+"audit_"+OUTD+"_INTERNAL.csv",index_col=0)
 R=pd.concat([pd.read_csv(f) for f in sorted(__import__("glob").glob(G+"g292_regions_s*_INTERNAL.csv"))])
 O=pd.concat([pd.read_csv(f) for f in sorted(__import__("glob").glob(G+"g292_outliers_s*_INTERNAL.csv"))])
+K=pd.read_csv(h2.CA+os.environ.get("CALLS","run141_137k_all")+"_calls_INTERNAL.csv",usecols=["idx","dir","start","end"])
+def window(j,region,up):
+    # exact call window used by 292: overlap cluster of calls (per direction), CpGs covered by >=50% of the cluster's calls (best-5 fallback)
+    dn=region.rstrip("0123456789");ci=int(region[len(dn):]);kd=K[(K.idx==j)&(K.dir==dn)].sort_values("start");cid=[];c=0;end=-1e18
+    for st,en in zip(kd.start.values,kd.end.values):
+        if st>end: c+=1
+        cid.append(c);end=max(end,en)
+    kg=kd[np.array(cid)==ci];cf=np.array([((kg.start.values<=u)&(kg.end.values>=u)).mean() for u in up]);inw=np.where(cf>=0.5)[0]
+    if len(inw)<5:
+        w5=np.convolve(cf,np.ones(5),"valid");s0=int(np.argmax(w5));inw=np.arange(s0,s0+5)
+    return inw
 rng=np.random.default_rng(SEED)
 ts=rng.choice(A[A.status=="two_state"].index.values,10,replace=False);ng=rng.choice(A[A.status=="no_gap"].index.values,10,replace=False)
 fig,axs=plt.subplots(10,4,figsize=(12,22))
@@ -15,7 +26,7 @@ for col,(lab,loci) in enumerate([("two-state",ts),("no gap",ng)]):
         r=R[(R.idx==j)&(~R.region.isin(["none","error"]))]
         r=r[r.chosen==True] if (r.chosen==True).any() else r.sort_values("n_assessed",ascending=False).head(1)
         r=r.iloc[0];uh,up,nm,cov=h2.matrix(j);f=np.where(cov>=h2.MINCOV,nm/np.maximum(cov,1),np.nan)
-        inw=np.where((up>=r.cpg_lo)&(up<=r.cpg_hi))[0];rm=np.nanmean(f[:,inw],1);ok=~np.isnan(rm)
+        inw=window(j,r.region,up);rm=np.nanmean(f[:,inw],1);ok=~np.isnan(rm)
         out=np.isin(uh,O[O.idx==j].hapid.values)
         a=axs[i,col*2];a.hist(rm[ok&~out],bins=25,range=(0,1),color="#B3B3B3");a.hist(rm[ok&out],bins=25,range=(0,1),color="#D55E00")
         if r.passed: a.axvline(r.cut,color="k",ls="--",lw=.8)
