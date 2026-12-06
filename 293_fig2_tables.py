@@ -25,7 +25,12 @@ tst=A.ntested>=2;A=A[tst].copy();same=same[tst.values]
 from scipy.stats import norm
 A["mp"]=2*norm.sf(np.abs(A.mz));A["mq"]=multipletests(A.mp,method="fdr_bh")[1]
 A["rep"]=same&(A.mq<0.05)&(np.sign(A.mb)==A.dsign)
-S2=pd.read_csv(C+"susie_f2_final_scored_INTERNAL.csv")
+# SuSiE repeat PIP = best of the linear pass (108b4 -> susie_f2/) and the step-coding pass (108c4 -> susie_step_f2/)
+_l=pd.concat([pd.read_csv(f) for f in glob.glob(C+"susie_f2/susie_w*.csv")]).drop_duplicates("idx")
+_s=pd.concat([pd.read_csv(f) for f in glob.glob(C+"susie_step_f2/step_w*.csv")]).drop_duplicates("idx")
+S2=_l[["idx","pip_rep"]].merge(_s[["idx","pip_rep"]],on="idx",how="left",suffixes=("_lin","_step"))
+S2["pip_rep"]=S2[["pip_rep_lin","pip_rep_step"]].max(1)
+print("replicated loci without a SuSiE result:",sorted(set(A[A.rep].idx)-set(S2.idx)))
 fin=S2[S2.idx.isin(A[A.rep].idx)&(S2.pip_rep>PIP)]
 out={"fig2_funnel_detected":det[["idx"]],"fig2_funnel_etaset":eta,"fig2_rep4":A,"fig2_final_set":fin}
 for k,v in out.items(): v.to_csv(C+k+"_rebuilt_INTERNAL.csv",index=False)
