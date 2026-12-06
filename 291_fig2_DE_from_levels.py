@@ -12,7 +12,7 @@ ANC=["afr","amr","eas","eur","sas"]   # group code g -> ancestry (verified again
 COL={"afr":"#0072B2","eur":"#009E73","amr":"#CC79A7","eas":"#56B4E9","sas":"#555555"}
 ORDER=["afr","eur","amr","eas","sas"];MINN=4
 DLOC=int(os.environ.get("DLOC","4893"));ELOC=[int(x) for x in os.environ.get("ELOC","7271,5467,660,4759").split(",")]
-assert DLOC in fin and all(j in fin for j in ELOC), "example loci must be in the final 230"
+assert DLOC in fin and all(j in fin for j in ELOC), "example loci must be in the final set"
 def lev(p):
     d=pd.read_csv(p);d=d[d.n>=MINN].sort_values("l");y=d.m/d.c
     return d.l.values,y.values,np.sqrt(np.clip(y*(1-y),1e-4,None)/d.n.values),d.n.values

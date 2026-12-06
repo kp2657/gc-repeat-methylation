@@ -1,3 +1,5 @@
+import pandas as _pd
+N_FIN=len(_pd.read_csv("outputs/cpg_all/fig2_final_set_INTERNAL.csv"))
 import sys,os;sys.path.insert(0,os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline"));import fontguard
 import numpy as np,pandas as pd,matplotlib;matplotlib.use("Agg");import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
@@ -30,7 +32,7 @@ for a,t in zip(axs.ravel(),"FGHIJKLM"):a.text(-0.08,1.14,t,transform=a.transAxes
 P=lambda c,l:Patch(color=c,label=l);Ln=lambda c,l:Line2D([],[],color=c,marker="o",ms=4,lw=0.7,label=l);OP=Line2D([],[],color="#555555",marker="o",ms=4,mfc="white",lw=0,label="open: BH q >= 0.05")
 fig.subplots_adjust(hspace=1.05,left=0.1,right=0.99,top=0.95,bottom=0.12)
 H1=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),Ln(CR,"Replicated vs other assessable"),OP]
-H2=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),P(CS,"SuSiE-supported (230)"),Ln(CS,"SuSiE vs other assessable"),Ln(BLK,"SuSiE vs other replicated"),OP]
+H2=[P(CA_,"Assessable (10,717)"),P(CR,"Replicated (692)"),P(CS,"SuSiE-supported (%d)"%N_FIN),Ln(CS,"SuSiE vs other assessable"),Ln(BLK,"SuSiE vs other replicated"),OP]
 fig.canvas.draw()
 for r,(hh,nc) in enumerate(((H1,4),(H2,3))):
     y0=min(axs[r,k].get_position().y0 for k in range(4))

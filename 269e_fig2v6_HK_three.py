@@ -8,7 +8,7 @@ k=[i for i,l in enumerate(L) if l.startswith("g=ass.idx.isin")][0]
 exec(chr(10).join(L[:k]))
 mot=a2.CanonicalMotif.fillna("NA").values
 rep=pd.read_csv(C+"fig2_rep4_INTERNAL.csv");REP=set(rep[rep.rep==True].idx.astype(int))
-ids=ass.idx.astype(int).values;gS=np.isin(ids,fin.idx.astype(int).values);gR=np.isin(ids,list(REP));assert gS.sum()==230 and (gS<=gR).all(),(gS.sum(),gR.sum())
+ids=ass.idx.astype(int).values;gS=np.isin(ids,fin.idx.astype(int).values);gR=np.isin(ids,list(REP));assert gS.sum()==len(fin) and (gS<=gR).all(),(gS.sum(),gR.sum())
 print("replicated in assessable",int(gR.sum()))
 cnt=pd.Series(mot[ok]).value_counts();MO=[m for m,n in cnt.items() if n>=0.01*len(ass) and m!="NA"]
 EL=["Promoter","5′ UTR","Exon","Intron","3′ UTR","Intergenic","CpG island","Prom. + island"]
@@ -48,7 +48,7 @@ def forest(a,fe_):
 bars(ax[0],EL,"Genomic element");forest(ax[1],EL);bars(ax[2],MO,"Repeat motif (>=1% of assessable loci)");forest(ax[3],MO)
 ax[1].set_yticks(np.arange(len(EL))[::-1]);ax[1].set_yticklabels(EL,fontsize=8);ax[3].set_yticks(np.arange(len(MO))[::-1]);ax[3].set_yticklabels(MO,fontsize=8)
 for a,t in zip(ax,"HIJK"):a.text(-0.05,1.12,t,transform=a.transAxes,fontsize=10,fontweight="bold",va="bottom",ha="right")
-h1=[Patch(color=CA_,label="Assessable (10,717)"),Patch(color=CR,label="Replicated (692)"),Patch(color=CS,label="SuSiE-supported (230)")]
+h1=[Patch(color=CA_,label="Assessable (10,717)"),Patch(color=CR,label="Replicated (692)"),Patch(color=CS,label="SuSiE-supported (%d)"%len(fin))]
 h2=[Line2D([],[],color=CR,marker="o",ms=4,lw=0.7,label="replicated vs other assessable"),Line2D([],[],color=CS,marker="o",ms=4,lw=0.7,label="SuSiE vs other assessable"),Line2D([],[],color="#222222",marker="o",ms=4,lw=0.7,label="SuSiE vs other replicated"),Line2D([],[],color="#555555",marker="o",ms=4,mfc="white",lw=0,label="open = BH q>=0.05")]
 l1=fig.legend(handles=h1,loc="lower left",ncol=3,frameon=False,fontsize=7,bbox_to_anchor=(0.02,0.0))
 fig.legend(handles=h2,loc="lower right",ncol=2,frameon=False,fontsize=7,bbox_to_anchor=(0.99,0.0))

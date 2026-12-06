@@ -26,8 +26,8 @@ from scipy.stats import norm
 A["mp"]=2*norm.sf(np.abs(A.mz));A["mq"]=multipletests(A.mp,method="fdr_bh")[1]
 A["rep"]=same&(A.mq<0.05)&(np.sign(A.mb)==A.dsign)
 # SuSiE repeat PIP = best of the linear pass (108b4 -> susie_f2/) and the step-coding pass (108c4 -> susie_step_f2/)
-_l=pd.concat([pd.read_csv(f) for f in glob.glob(C+"susie_f2/susie_w*.csv")]).drop_duplicates("idx")
-_s=pd.concat([pd.read_csv(f) for f in glob.glob(C+"susie_step_f2/step_w*.csv")]).drop_duplicates("idx")
+_l=pd.concat([pd.read_csv(f) for f in sorted(glob.glob(C+"susie_f2/susie_w*.csv"))]).drop_duplicates("idx",keep="last")   # latest run per locus
+_s=pd.concat([pd.read_csv(f) for f in sorted(glob.glob(C+"susie_step_f2/step_w*.csv"))]).drop_duplicates("idx",keep="last")
 S2=_l[["idx","pip_rep"]].merge(_s[["idx","pip_rep"]],on="idx",how="left",suffixes=("_lin","_step"))
 S2["pip_rep"]=S2[["pip_rep_lin","pip_rep_step"]].max(1)
 print("replicated loci without a SuSiE result:",sorted(set(A[A.rep].idx)-set(S2.idx)))
@@ -40,3 +40,4 @@ def cmp(name,new,col=None):
     print("%-24s old %5d new %5d | only old %d only new %d | %s"%(name+("."+col if col else ""),len(o),len(n),len(o-n),len(n-o),"IDENTICAL" if o==n else "DIFFER"))
 print("variable",len(var),"assessable",len(ass))
 cmp("fig2_funnel_detected",det);cmp("fig2_funnel_etaset",eta);cmp("fig2_rep4",A);cmp("fig2_rep4",A,"rep");cmp("fig2_final_set",fin)
+

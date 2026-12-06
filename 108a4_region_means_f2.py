@@ -4,6 +4,8 @@ import os, sys, time, importlib.util, numpy as np, pandas as pd
 from multiprocessing import Pool
 D = os.path.dirname(os.path.abspath(__file__)) + '/'
 NW = int(sys.argv[1]) if len(sys.argv) > 1 else 4; BLK = 250
+TAG = os.environ.get('TAG', '')   # suffix for added-locus runs (e.g. _add7062); glob w*_b*.npy in 108b4 still picks them up
+ONLYK = set(int(x) for x in os.environ.get('ONLYK', '').split(',') if x)   # restrict to these target rows
 sys.argv = ['x', '6', '1']
 spec = importlib.util.spec_from_file_location('m103', D + '103_cpg_person_level_window_free.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
@@ -21,15 +23,17 @@ def targets():
     t['lo'] = t[['AB_start', 'BA_start']].min(axis=1); t['hi'] = t[['AB_end', 'BA_end']].max(axis=1)
     t = t[['idx', 'grp', 'chrom', 'lo', 'hi', 'beta']].reset_index(drop=True); t.to_csv(f, index=False); return t
 def work(w):
+    assert os.path.isdir(m.PK) and len(os.listdir(m.PK))>1000, 'PK empty or missing: '+m.PK
     t = targets(); g = m.setup(); bed = g['bed']; pers = g['pers']; NPER = len(pers)
     bychr = {}
     for k, r in enumerate(t.itertuples()):
         c = m.CODE.get(bed[int(r.idx)][0])
         if c is None: continue
+        if ONLYK and k not in ONLYK: continue
         bychr.setdefault(c, []).append((k, int(r.lo), int(r.hi)))
     mine = list(range(w, NPER, NW)); blocks = [mine[i:i + BLK] for i in range(0, len(mine), BLK)]; t0 = time.time()
     for b, blk in enumerate(blocks):
-        if os.path.exists(OD + 'w%d_b%d.done' % (w, b)): continue
+        if os.path.exists(OD + 'w%d_b%d%s.done' % (w, b, TAG)): continue
         rows = []
         for pi in blk:
             p = pers[pi]; fp = m.PK + '%d.npy' % p
@@ -47,8 +51,8 @@ def work(w):
                     tc = cv[i0:i1].sum()
                     if tc < 10: continue
                     rows.append((k, pi, nm[i0:i1].sum() / tc, tc, i1 - i0))
-        if rows: np.save(OD + 'w%d_b%d.npy' % (w, b), np.array(rows, dtype=DT))
-        open(OD + 'w%d_b%d.done' % (w, b), 'w').write('ok')
+        if rows: np.save(OD + 'w%d_b%d%s.npy' % (w, b, TAG), np.array(rows, dtype=DT))
+        open(OD + 'w%d_b%d%s.done' % (w, b, TAG), 'w').write('ok')
         if w == 0: print('w0 block', b + 1, 'of', len(blocks), round(time.time() - t0), 's', flush=True)
     return w
 if __name__ == '__main__':
