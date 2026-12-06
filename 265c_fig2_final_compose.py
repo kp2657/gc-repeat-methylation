@@ -5,7 +5,7 @@ def trim(im):
     im=im.convert("RGB");b=ImageChops.difference(im,Image.new("RGB",im.size,"white")).getbbox();return im.crop(b) if b else im
 def get(n):return trim(Image.open(F+n))
 W=2280;pad=70;gap=50
-A=get("fig2v6_A.png");B=get("fig2v6_E.png");C=get("fig2v6_D.png");fit=lambda im:im.resize((1060,int(im.height*1060/im.width)),Image.LANCZOS);Dd=fit(get("fig2v5_F.png"));Ee=fit(get("fig2v5_G.png"));HK=get("fig2v6_HK.png")
+A=get("fig2v6_A.png");B=get("fig2v6_E.png");C=get("fig2v6_D.png");fit=lambda im:im.resize((1060,int(im.height*1060/im.width)),Image.LANCZOS);Dd=fit(get("fig2_D.png"));Ee=fit(get("fig2_E.png"));HK=get("fig2v6_HK.png")
 HK=HK.resize((W,int(HK.height*W/HK.width)),Image.LANCZOS)
 h=900;P=[im.resize((int(im.width*h/im.height),h),Image.LANCZOS) for im in (A,B,C)]
 tot=sum(p.width for p in P)+2*gap;f=min(1.0,(W-120)/tot)

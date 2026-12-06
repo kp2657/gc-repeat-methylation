@@ -10,7 +10,7 @@ R170=pd.read_csv(HERE+"outputs/cpg_all/reg170i_all_merged_INTERNAL.csv").drop_du
 P0=pd.read_csv(HERE+"outputs/cpg_all/fig2_detected2_INTERNAL.csv");PS=pd.read_csv(HERE+"outputs/cpg_all/permscan_final_INTERNAL.csv").drop_duplicates("idx").set_index("idx")
 TG=pd.read_csv(HERE+"outputs/cpg_all/region_means/targets.csv").drop_duplicates("idx").set_index("idx")
 CF=pd.concat([pd.read_csv(f) for f in glob.glob(HERE+"outputs/**/crossfit_*hits_INTERNAL.csv",recursive=True)]).drop_duplicates("idx").set_index("idx")
-ids=[6957,5467]
+ids=[int(x) for x in os.environ.get("FIGLOCI","6957,5467").split(",")]  # loci for per-ancestry level tables
 os.environ["LOCI"]=",".join(map(str,ids));os.environ["STAT"]="wp";os.environ["QTH"]="0.2";os.environ["MINC"]="3";os.environ["NULLSEED"]="0";os.environ["NSH"]="1";os.environ["SHARD"]="0"
 src=open(HERE+"170i_region_relaxed.py").read()
 pre=src[:src.index("rows=[];store={}")]

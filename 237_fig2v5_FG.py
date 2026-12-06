@@ -52,11 +52,11 @@ for i,g in enumerate(G):
 lg=fig.add_subplot(sd[1,2]);lg.axis("off");lg.text(0,0.9,"%s:%s"%(bed[J][0],format(int(bed[J][1]),","))+chr(10)+"%s repeat"%mot[J],fontsize=8,fontweight="bold",va="top",transform=lg.transAxes)
 fig.savefig(F+"fig2v5_F.png",dpi=300,bbox_inches="tight");print("F saved",flush=True)
 # G: four underlying-data examples, pooled ancestry
-ex=[(1430,"Step-off","#0072B2"),(9220,"Step-off","#0072B2"),(4863,"Graded","#E69F00"),(4859,"Graded","#E69F00")]
+ex=[(1430,"","#0072B2"),(9220,"","#0072B2"),(4863,"","#0072B2"),(4859,"","#0072B2")]
 fig=plt.figure(figsize=(3.7,3.0));sd=fig.add_gridspec(2,2,hspace=0.6,wspace=0.28)
 for i,(j,t,col) in enumerate(ex):
     ln,fr,ac,keep=locus(j);m=keep&np.isin(ac,G);a_=fig.add_subplot(sd[i//2,i%2]);draw(a_,ln[m],fr[m],col,rng,fit=True)
-    a_.set_title("%s (%s:%s)"%(t,bed[j][0],format(int(bed[j][1]),",")),loc="left",fontsize=8,color=col,fontweight="bold")
+    a_.set_title("%s%s:%s"%(t,bed[j][0],format(int(bed[j][1]),",")),loc="left",fontsize=8,color=col,fontweight="bold")
     if i%2==0:a_.set_ylabel("Region methylation")
     if i>=2:a_.set_xlabel("Repeat units")
     print("G",j,int(m.sum()),flush=True)

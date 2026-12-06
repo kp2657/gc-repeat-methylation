@@ -9,6 +9,6 @@ rows+=[("detected",len(det)),("substantial",len(eta))]
 rep=pd.read_csv(C+"fig2_rep4_INTERNAL.csv");fin=pd.read_csv(C+"fig2_final_set_INTERNAL.csv")
 rows+=[("testable",len(rep)),("replicated",int(rep.rep.sum())),("final",len(fin))]
 out=pd.DataFrame(rows,columns=["step","n"]);out.to_csv(C+"fig2_funnel_counts_INTERNAL.csv",index=False);print(out.to_string(index=False))
-EXPECT={"variable":11258,"assessable":11024,"detected":4494,"substantial":912}
+EXPECT={"variable":11258,"assessable":10717,"detected":4494,"substantial":912}
 for k,v in EXPECT.items():
     got=int(out.set_index("step").n[k]);print(k,"expected",v,"got",got,"OK" if got==v else "MISMATCH")

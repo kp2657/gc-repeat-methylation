@@ -43,13 +43,13 @@ import glob,pickle
 from scipy.optimize import curve_fit
 AL={}
 for f_ in sorted(glob.glob(os.path.expanduser('~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/')+'outputs/cpg_all/reg170i_all_s*_alleles_INTERNAL.pkl')): AL.update(pickle.load(open(f_,'rb')))
-ex=[(7271,'Step-off','#0072B2'),(8161,'Step-off','#0072B2'),(660,'Graded','#E69F00'),(4759,'Graded','#E69F00')]
+ex=[(7271,'','#0072B2'),(8161,'','#0072B2'),(660,'','#0072B2'),(4759,'','#0072B2')]
 rng=np.random.default_rng(1)
 fig=plt.figure(figsize=(3.7,3.0)); sd=fig.add_gridspec(2,2,hspace=0.6,wspace=0.28)
 for i,(j,t,col) in enumerate(ex):
     v=AL[j]; L=np.asarray(v['L'],float); r=np.asarray(v['rm'],float); ok=~np.isnan(r)&~np.isnan(L); L=L[ok]; r=r[ok]
     a_=fig.add_subplot(sd[i//2,i%2]); draw(a_,L,r,col,rng,fit=True,cloud=False)
-    a_.set_title('%s (%s:%s)'%(t,bed[j][0],format(int(bed[j][1]),',')),loc='left',fontsize=7,color=col,fontweight='bold')
+    a_.set_title('%s%s:%s'%(t,bed[j][0],format(int(bed[j][1]),',')),loc='left',fontsize=7,color=col,fontweight='bold')
     if i%2==0:a_.set_ylabel('Region methylation')
     if i>=2:a_.set_xlabel('Repeat units')
 fig.savefig(F+'fig2v5_G.png',dpi=300,bbox_inches='tight'); print('G saved',flush=True)

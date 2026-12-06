@@ -14,12 +14,12 @@ a=pd.concat([pd.read_csv(f) for f in sorted(glob.glob(C+"ancslope4_s*_INTERNAL.c
 r4=pd.read_csv(C+"fig2_rep4_INTERNAL.csv")[["idx","rep"]].rename(columns={"rep":"rep4"});d=e[["idx"]].merge(r3,on="idx").merge(a,on="idx").merge(r4,on="idx");d["rep"]=d.rep4.astype(bool)
 NT=len(d);NR=int(d.rep.sum());print("testable",NT,"replicated",NR)
 YMAX=1e4
-def nlp(z):return -norm.logsf(np.abs(z))/np.log(10)-np.log10(2)
+def nlp(z):return np.abs(z)   # y = |z| (P values not reportable at this n)
 def vol(ax,x,y,ps,s=2):
     x=np.asarray(x,float);y=np.asarray(y,float)
     ax.scatter(x[~ps],y[~ps],s=s,color=FAIL,lw=0,alpha=.6,rasterized=True)
     ax.scatter(x[ps],y[ps],s=s,color=PASS,lw=0,alpha=.6,rasterized=True)
-    ax.axhline(-np.log10(0.05),color="0.3",lw=.6,ls="--");ax.axvline(0,color="0.6",lw=.5);ax.set_yscale("log");ax.set_ylim(0.3,YMAX)
+    ax.axhline(1.96,color="0.3",lw=.6,ls="--");ax.axvline(0,color="0.6",lw=.5);ax.set_yscale("log");ax.set_ylim(0.5,max(np.nanmax(y)*1.5,10))
     ax.tick_params(labelsize=7,length=2);[ax.spines[k].set_visible(False) for k in ("top","right")]
 fig,axs=plt.subplots(2,3,figsize=(3.7,3.0));axs=axs.ravel()
 XL="Signed slope"
@@ -29,7 +29,7 @@ for k,nm in enumerate(AN):
     ps=d.rep.values&(d["z_%d"%k].values*d.dsign.values>1.96)
     vol(ax,x[ok],y[ok],ps[ok]);ax.set_xlim(-1,1)
     ax.set_title("%s (%s loci)"%(nm,format(int(ok.sum()),",")),fontsize=7,pad=2)
-    if k%3==0:ax.set_ylabel("-log10 P",fontsize=7)
+    if k%3==0:ax.set_ylabel("|z|",fontsize=7)
     if k>=2:ax.set_xlabel(XL,fontsize=7)
 axs[5].axis("off");axs[5].scatter([],[],s=8,color=PASS,label="replicates");axs[5].scatter([],[],s=8,color=FAIL,label="does not");axs[5].legend(fontsize=7,frameon=False,loc="center",handlelength=0.8)
 fig.tight_layout(pad=0.4);fig.savefig(F+"fig2v6_D.png",dpi=300);plt.close(fig)
@@ -41,7 +41,7 @@ for k in range(5):
 mb=num/np.maximum(den,1e-12);mz=mb*np.sqrt(den)
 fig,ax=plt.subplots(figsize=(2.6,3.0))
 YMAX=5e4;vol(ax,mb,nlp(mz),d.rep.values,s=3);ax.set_xlim(-1,1)
-ax.set_xlabel("Signed slope of methylation on repeat length\n(meta-analysis; negative = methylation falls with length)",fontsize=7);ax.set_ylabel("-log10 P (meta-analysis)",fontsize=7)
+ax.set_xlabel("Signed slope of methylation on repeat length\n(meta-analysis; negative = methylation falls with length)",fontsize=7);ax.set_ylabel("|z| (meta-analysis)",fontsize=7)
 ax.text(0.03,0.96,"%s of %s testable loci replicate"%(format(NR,","),format(NT,",")),transform=ax.transAxes,ha="left",va="top",fontsize=7)
 fig.tight_layout(pad=0.4);fig.savefig(F+"fig2v6_E.png",dpi=300);plt.close(fig)
 print("ymax",float(nlp(mz).max()))

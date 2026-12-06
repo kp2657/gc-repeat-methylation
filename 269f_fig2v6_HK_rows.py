@@ -20,7 +20,7 @@ def forest(a,fe_,cmps):
         o=T.loc[fe_];yy=y+(n-1)/2*w-i*w*1.2;sig=(o[cn+"_q"]<0.05).values
         a.errorbar(o[cn+"_OR"],yy,xerr=[o[cn+"_OR"]-o[cn+"_lo"],o[cn+"_hi"]-o[cn+"_OR"]],fmt="none",ecolor=col,lw=0.7,capsize=1)
         a.scatter(o[cn+"_OR"][sig],yy[sig],s=9,color=col,zorder=3);a.scatter(o[cn+"_OR"][~sig],yy[~sig],s=9,facecolor="white",edgecolor=col,lw=0.7,zorder=3)
-    a.axvline(1,color="#888888",lw=0.5,ls="--");a.set_xscale("log");a.set_xlim(0.1,10);a.set_yticks(y);a.set_yticklabels(fe_,fontsize=8);a.set_xlabel("odds ratio",fontsize=8);a.tick_params(length=2,width=0.5,labelsize=8)
+    a.axvline(1,color="#888888",lw=0.5,ls="--");a.set_xscale("log");a.set_xlim(0.05,20);a.set_yticks(y);a.set_yticklabels(fe_,fontsize=8);a.set_xlabel("odds ratio",fontsize=8);a.tick_params(length=2,width=0.5,labelsize=8)
     for s in("top","right"):a.spines[s].set_visible(False)
 R1=[("pct_ass",CA_),("pct_rep",CR)];C1=[("rep_vs_ass",CR)]
 R2=[("pct_ass",CA_),("pct_rep",CR),("pct_susie",CS)];C2=[("susie_vs_ass",CS),("susie_vs_rep",BLK)]
