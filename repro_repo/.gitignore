@@ -1,0 +1,5 @@
+stages/inputs
+stages/outputs/
+*.log
+*INTERNAL*
+__pycache__/
