@@ -19,7 +19,10 @@ def window(j,region,up):
         w5=np.convolve(cf,np.ones(5),"valid");s0=int(np.argmax(w5));inw=np.arange(s0,s0+5)
     return inw
 rng=np.random.default_rng(SEED)
-ts=rng.choice(A[A.status=="two_state"].index.values,10,replace=False);ng=rng.choice(A[A.status=="no_gap"].index.values,10,replace=False)
+ts=rng.choice(A[A.status=="two_state"].index.values,10,replace=False)
+if os.environ.get("LOCIFILE"):
+    _L=[int(x) for x in open(os.environ["LOCIFILE"]).read().split()];_c=int(os.environ.get("CHUNK","0"));_L=(_L[_c*10:_c*10+10]*10)[:10];ts=np.array(_L)
+ng=rng.choice(A[A.status=="no_gap"].index.values,10,replace=False)
 fig,axs=plt.subplots(10,4,figsize=(12,22))
 for col,(lab,loci) in enumerate([("two-state",ts),("no gap",ng)]):
     for i,j in enumerate(loci):
@@ -35,4 +38,4 @@ for col,(lab,loci) in enumerate([("two-state",ts),("no gap",ng)]):
         b.plot(xs,np.nanmean(f[ok&~out][:,lo:hi],0),color="#7a7a7a",lw=1)
         if out.any(): b.plot(xs,np.nanmean(f[out][:,lo:hi],0),color="#D55E00",lw=1)
         b.axvspan(inw.min()-.5,inw.max()+.5,color="#cccccc",alpha=.3);b.set_ylim(0,1);b.tick_params(labelsize=6)
-fig.tight_layout();fig.savefig(H+"outputs/figs/fig3_audit_"+OUTD+"_INTERNAL.png",dpi=110);print("saved",list(ts),list(ng))
+fig.tight_layout();fig.savefig(H+"outputs/figs/fig3_audit_"+OUTD+os.environ.get("TAG","")+"_INTERNAL.png",dpi=110);print("saved",list(ts),list(ng))

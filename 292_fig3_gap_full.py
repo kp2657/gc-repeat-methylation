@@ -11,7 +11,7 @@ sp=importlib.util.spec_from_file_location("h2",HERE+"267_hmm2_calibrate.py");h2=
 # person list. Loci without filtered calls raised KeyError (1,455 loci in the first g292b pass). Default to an empty call set.
 import collections as _co
 h2.b.g=_co.defaultdict(lambda: pd.DataFrame(columns=["idx","person","hap"]),h2.b.g)
-SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=5;MINPERS=3;MINOBS=float(os.environ.get('MINOBS','0.5'))
+SH=int(os.environ.get("SHARD","0"));NS=int(os.environ.get("NSH","4"));MINCALLS=int(os.environ.get('MINCALLS','5'));MINPERS=3;MINOBS=float(os.environ.get('MINOBS','0.5'))
 OUTD=HERE+"outputs/cpg_all/"+os.environ.get("OUTD","g292")+"/";os.makedirs(OUTD,exist_ok=True)
 D=HERE+"outputs/run_2026-12-01/"
 if os.environ.get("UNIV","fig2")=="fig1":   # Fig 1 variable repeats (00_variable_set.py -> fig1/variable_repeat_flags.csv; 11,261)
@@ -68,6 +68,8 @@ for j in mine:
                     w5=np.convolve(cf,np.ones(5),"valid");s0=int(np.argmax(w5));inw=np.arange(s0,s0+5)
                 nobs=np.isfinite(f[:,inw]).sum(1);rm=np.nanmean(f[:,inw],1)
                 ok=nobs>=max(3,int(np.ceil(MINOBS*len(inw))))   # allele assessed only if >=MINOBS of region CpGs (and >=3) observed; low-observation alleles gave spurious 0/1 region means
+                if os.environ.get("DUMPD"):   # optional: save per-allele region mean + observed-CpG count for calibration (off by default)
+                    os.makedirs(os.environ["DUMPD"],exist_ok=True);np.savez_compressed(os.environ["DUMPD"]+"/%d_%s%d.npz"%(j,dn,ci),rm=rm[ok].astype(np.float16),nobs=nobs[ok].astype(np.int16),ncpg=len(inw),ncalls=len(kg))
                 if ok.sum()<50: continue
                 gain=np.nanmedian(rm[ok])<=0.5;tc,h=gap(rm[ok],gain)
                 out=ok&((rm>=tc) if gain else (rm<=tc)) if tc is not None else np.zeros(len(uh),bool)

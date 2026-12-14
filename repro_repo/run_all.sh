@@ -8,6 +8,7 @@ cd "$(dirname "$0")/stages"
 mkdir -p "$WORK"
 python -u A0_parse_trgt.py "$PERSONS" "$VCF_DIR" "$WORK/a0" 24
 python -u 00_fig1_screen.py "$WORK/a0" "$BED" "$WORK/screen_all_loci.csv" 24
-echo "TODO: Fig 1 figure stages from screen_all_loci.csv"
+python -u stages/00z_fig1_legacy_bridge.py "$WORK/screen_all_loci.csv" "$BED" "$WORK/fig1_new"
+echo "TODO: point 03e inputs (variable_repeat_flags.csv, outlier_calls_v4.csv) at $WORK/fig1_new and adapt the loci-universe reads"
 sh run_fig2.sh
 sh run_fig3.sh

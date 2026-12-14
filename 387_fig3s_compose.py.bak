@@ -1,0 +1,58 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import fontguard
+import os,glob,numpy as np,pandas as pd
+import matplotlib;matplotlib.use("Agg");import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch,Circle
+from PIL import Image,ImageChops
+P=os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/");CA=P+"outputs/cpg_all/";FG=P+"outputs/figs/"
+plt.rcParams.update({"font.size":7,"axes.titlesize":7,"axes.labelsize":8,"xtick.labelsize":7,"ytick.labelsize":7,"legend.fontsize":7,"pdf.fonttype":42,"axes.spines.top":False,"axes.spines.right":False})
+GN="#009E73";LS="#CC79A7";OR="#E69F00";GY="#B3B3B3"
+chrom=[l.split("\t")[0] for l in open(P+"inputs/trgt_v2/adv12034.trgt.bed")];pos=[l.split("\t")[1] for l in open(P+"inputs/trgt_v2/adv12034.trgt.bed")]
+D=pd.read_csv(CA+"fig3_susie_rule57_merged_INTERNAL.csv");fin=D[D.final].copy();R=pd.read_csv(CA+"proto_lingo_INTERNAL.csv")
+H=pd.concat([pd.read_csv(f) for f in glob.glob(CA+"hap5_s*_INTERNAL.csv")]);H["chrom"]=[chrom[int(i)] for i in H.idx];H=H[H.chrom.str.match(r"chr\d+$")].copy();H["x"]=H[["gain_s","loss_s"]].max(axis=1)
+C=pd.read_csv(CA+"hap5_called_t4_INTERNAL.csv");C["chrom"]=[chrom[int(i)] for i in C.idx];Ca=C[C.chrom.str.match(r"chr\d+$")]
+Ra=R[R.idx.isin(Ca.idx)];rule_auto=Ra[Ra.call];fin_auto=fin[fin.idx.isin(Ca.idx)]
+N_LOC=len(H);N_CALL=len(Ca);N_CL=Ca.idx.nunique();N_RULE=len(rule_auto);N_FIN=len(fin_auto)
+print("autosomal loci",N_LOC,"calls",N_CALL,"loci",N_CL,"rule",N_RULE,"final",N_FIN,"(all-chrom final",len(fin),")")
+J=pd.read_csv(CA+"jadhav_route_M_check_INTERNAL.csv");J=J[J.idx.notna()];J["idx"]=J.idx.astype(int);GENE=dict(zip(J.idx,J.gene))
+fig=plt.figure(figsize=(7.5,5.6));gs=fig.add_gridspec(2,4,left=0.05,right=0.98,top=0.93,bottom=0.12,wspace=0.45,hspace=0.55,width_ratios=[1.15,1.1,1.1,1.1])
+ax=fig.add_subplot(gs[0:2,0]);ax.set_xlim(0,10);ax.set_ylim(0,100);ax.axis("off");ax.text(-0.5,100,"A",fontsize=10,fontweight="bold",va="top")
+FUN=[(format(N_LOC,","),"autosomal Fig 1\noutlier loci"),(format(N_CALL,","),"scan calls (%d loci),\nFDR 4.2%%"%N_CL),(str(N_RULE),"beyond the range of\nthe common alleles"),(str(N_FIN),"SuSiE repeat PIP > 0.95")]
+for i,(n,l) in enumerate(FUN):
+    y=86-i*24;col="#A65E00" if i==len(FUN)-1 else "#7F7F7F";ax.add_patch(FancyBboxPatch((1.0,y-7),8,14,boxstyle="round,pad=0.2",fc=col,ec="none"))
+    ax.text(5,y+3,n,ha="center",va="center",color="w",fontweight="bold",fontsize=7);ax.text(5,y-3,l,ha="center",va="center",color="w",fontsize=7)
+    if i<len(FUN)-1:ax.annotate("",xy=(5,y-24+8),xytext=(5,y-8),arrowprops=dict(arrowstyle="-|>",color="k",lw=.6))
+# B examples
+def ex(a,j,d,title):
+    z=np.load("/home/jupyter/gal2/%d_%s.npz"%(j,d));hm=z["hm"];hl=z["hl"];top=z["top"];ok=np.isfinite(hm)&np.isfinite(hl)&(hl>0);hm=hm[ok];hl=hl[ok];top=top[ok]
+    p90=np.percentile(hl[~top],90);cm=(~top)&(hl<=p90);ref=hm[cm];gain=d=="gain";lo,hi=np.percentile(ref,[5,95]);w=hi-lo;thr=hi+w if gain else lo-w
+    gv=hm[top];gl=hl[top];st=(gv>thr) if gain else (gv<thr);col=GN if gain else LS
+    a.scatter(hl[cm],hm[cm],s=2,c="#999999",alpha=.25,lw=0,rasterized=True);a.scatter(gl[~st],gv[~st],s=7,c=col,alpha=.4,lw=0);a.scatter(gl[st],gv[st],s=11,c=col,alpha=1,lw=.4,edgecolors="k")
+    a.axhspan(lo,hi,color="#bbbbbb",alpha=.25,lw=0)
+    if 0<thr<1:a.axhline(thr,color="k",lw=.5,ls="--")
+    a.set_xscale("log");a.set_ylim(-0.03,1.03);a.set_title(title,pad=2);a.set_xlabel("haplotype length (units)");a.set_ylabel("region methylation")
+fl=fin[(fin.dir=="loss")].merge(R[["idx","dir","nb","d"]],on=["idx","dir"]).sort_values("nb",ascending=False)
+exs=[(10318,"gain"),(1409,"gain"),(6922,"gain")];lj=int(fl.idx.iloc[0]);exs.append((lj,"loss"))
+slots=[gs[0,1],gs[0,2],gs[0,3],gs[1,1]]
+for k,((j,d),s) in enumerate(zip(exs,slots)):
+    a=fig.add_subplot(s);t=("%s %s"%(GENE.get(j,"locus %d"%j),d)) if j in GENE else ("%s:%s %s"%(chrom[j],format(int(pos[j]),","),d));ex(a,j,d,t)
+    if k==0:fig.text(0.215,0.985,"B",fontsize=10,fontweight="bold",va="top")
+# C score vs effect
+a=fig.add_subplot(gs[1,2]);a.text(-0.35,1.18,"C",transform=a.transAxes,fontsize=10,fontweight="bold",va="top")
+nc=H[~H.idx.isin(Ca.idx)];rng=np.random.default_rng(3)
+a.scatter(np.log10(1+nc.x),-0.06+rng.uniform(-0.03,0.03,len(nc)),s=1.5,c=GY,alpha=.5,lw=0,rasterized=True)
+Rm=Ra.merge(Ca[["idx","dir","score"]],on=["idx","dir"],how="left");fin_key=set(zip(fin_auto.idx,fin_auto.dir));Rm["isfin"]=[(i,d) in fin_key for i,d in zip(Rm.idx,Rm.dir)]
+a.scatter(np.log10(1+Rm[~Rm.isfin].score),Rm[~Rm.isfin].d,s=5,c="#7F7F7F",alpha=.6,lw=0,label="scan call, not final");a.scatter(np.log10(1+Rm[Rm.isfin].score),Rm[Rm.isfin].d,s=7,c="#A65E00",alpha=.9,lw=0,label="final")
+a.axhline(0,color="k",lw=.4);a.set_xlabel("log10 (1 + scan score)");a.set_ylabel("effect (group - common alleles)");a.set_title("%s loci scanned; %d called"%(format(N_LOC,","),N_CL),pad=2)
+a.text(0.98,0.02,"uncalled",transform=a.transAxes,ha="right",fontsize=7);a.legend(frameon=False,loc="upper center",bbox_to_anchor=(0.5,-0.2),ncol=2,handletextpad=0.2,columnspacing=0.8)
+# D Venn with Fig 2
+a=fig.add_subplot(gs[1,3]);a.set_xlim(0,10);a.set_ylim(0,10);a.axis("off");a.text(-0.1,10.2,"D",fontsize=10,fontweight="bold",va="top")
+f2=set(pd.read_csv(CA+"fig2_final_set_susie_INTERNAL.csv").idx);f3=set(fin_auto.idx);ov=len(f2&f3);n2=len(f2);n3=len(f3)
+r2=3.0;r3=r2*np.sqrt(n3/n2) if n2 else 1.0;a.add_patch(Circle((3.6,5),r2,fc="#0072B2",alpha=.35,ec="#0072B2"));a.add_patch(Circle((3.6+r2+r3-1.0,5),r3,fc="#A65E00",alpha=.45,ec="#A65E00"))
+a.text(3.0,5,str(n2-ov),ha="center",va="center",fontsize=8,fontweight="bold");a.text(3.6+r2+r3-0.6,5,str(n3-ov),ha="center",va="center",fontsize=8,fontweight="bold");a.text(3.6+r2-0.3,8.3,"overlap %d"%ov,ha="center",fontsize=7)
+a.text(3.6,1.4,"Fig 2 (%d)"%n2,ha="center",fontsize=7,color="#0072B2");a.text(3.6+r2+r3-0.6,2.2,"Fig 3 (%d)"%n3,ha="center",fontsize=7,color="#A65E00")
+print("venn fig2",n2,"fig3",n3,"overlap",ov)
+fig.savefig(FG+"fig3s_top.png",dpi=304)
+def trim(im):
+    im=im.convert("RGB");b=ImageChops.difference(im,Image.new("RGB",im.size,"white")).getbbox();return im.crop(b) if b else im
+T=Image.open(FG+"fig3s_top.png").convert("RGB");Hk=trim(Image.open(FG+"fig3s_HK.png"));W=T.width;Hk=Hk.resize((W,int(Hk.height*W/Hk.width)))
+out=Image.new("RGB",(W,T.height+40+Hk.height),"white");out.paste(T,(0,0));out.paste(Hk,(0,T.height+40));out.save(FG+"fig3s_final_draft_52.png");out.save(FG+"fig3s_final_draft_52.pdf");print("composed",out.size)

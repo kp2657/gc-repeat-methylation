@@ -51,3 +51,6 @@ Final figures are in outputs/figs/final/ (README there). Order:
 3. Fig 3: 21_outlier_dose_perm_tiers.py (permutation test) -> 21b_signonly_hits.py (final hit rule) -> 42c_fig3_signonly.py.
 4. Supplement outlier-vs-linear: 54_supp_outlier_linear.py.
 Known gaps: see inputs/PROVENANCE.md (upstream tables kept; per-ancestry tables now scripted via 13c -> 49 -> 13d). Deleted 2026-11-25: superseded exploration scripts/figures (list in logs/CLEANUP_2026-11-25_deleted.txt).
+
+## Fig 2 (357, updated 2026-12-08)
+Final set = eta2>=0.10 + ancestry-replicated (692) + repeat effect given lead SNP keeps sign and |t|>=5 (300_two_way*.py, 300b_fig2_final_set.py). Panels: 263_fig2v7_ABC.py, 269a/e/f_*_v7.py, compose 265d. Run order in run_fig2_357.sh. SuSiE and the beta-retention rule are dropped. Superseded: 263_fig2v6_ABC.py, 265c, run_fig2_final.sh, run_lock*.sh/run_re357.sh/run_hk_v7*.sh (ad hoc).
