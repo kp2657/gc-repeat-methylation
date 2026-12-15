@@ -169,7 +169,7 @@ S=S.copy()
 ix=np.where(vm)[0]; ok=np.ones(len(ix),bool)  # m is mfull[vm]: direct row indexing (coordinate keys are not unique in the BED)
 print('variable matched in screened',ok.sum(),'of',len(m))
 V=np.zeros(len(S),bool); V[ix[ok]]=True
-O=np.zeros(len(S),bool); O[ix[ok][y[ok]]]=True
+O=np.zeros(len(S),bool); O[:]=np.asarray(yF,bool)
 reg=S.GencodeGeneRegion.fillna('intergenic').replace({'CDS':'Exon','exon':'Exon','promoter':'Promoter',"5' UTR":"5′ UTR","3' UTR":"3′ UTR",'intron':'Intron','intergenic':'Intergenic'}).values
 isl=(pd.to_numeric(S.cpgi_distance_bp,errors='coerce').fillna(1e9).values<=0)
 prom=(reg=='Promoter')
@@ -230,8 +230,8 @@ r2=GridSpecFromSubplotSpec(1,2,subplot_spec=gs[1],width_ratios=[1.25,4.0],wspace
 e2,f2,g2,h2,d1v,d2v=row(r2[1],V,~V,CV,CS,'Variable','Screened',fig)
 e2.legend(handles=[plt.Rectangle((0,0),1,1,color=CV),plt.Rectangle((0,0),1,1,color=CS)],labels=['Variable repeats','Other screened'],fontsize=8,frameon=False,loc='lower right')
 r3=GridSpecFromSubplotSpec(1,2,subplot_spec=gs[2],width_ratios=[1.25,4.0],wspace=0.30)
-aI=fig.add_subplot(r3[0]); uv=u[vm]
-_x=np.log10(np.clip(uv.r_p90.values,1,None)); _y=np.log10(np.clip(uv.gap_up.values,0.03,None))
+aI=fig.add_subplot(r3[0]); uvK=u
+_x=np.log10(np.clip(uvK.r_p90.values,1,None)); _y=np.log10(np.clip(uvK.gap_up.values,0.03,None))
 XR2=[0,3.4]; YR2=[-1.5,4.0]
 _H,_a2,_b2=np.histogram2d(_x,_y,bins=[90,90],range=[XR2,YR2]); _Hs=gaussian_filter(_H,1.2)
 _im=aI.imshow(np.ma.masked_less(_Hs.T,0.3),origin="lower",extent=(XR2[0],XR2[1],YR2[0],YR2[1]),aspect="auto",cmap=cmap_,norm=LogNorm(vmin=0.3,vmax=_Hs.max()),interpolation="bilinear",zorder=2)
@@ -242,10 +242,11 @@ aI.text(0.97,0.03,"Outlier repeats",transform=aI.transAxes,ha="right",va="bottom
 aI.set_xlim(*XR2); aI.set_ylim(*YR2); aI.set_box_aspect(1); aI.set_anchor("N")
 aI.set_xticks([0,1,2,3]); aI.set_xticklabels(["1","10","100","1000"]); aI.set_yticks([-1,0,1,2,3,4]); aI.set_yticklabels(["0.1","1","10","100","1000","10$^4$"])
 aI.set_xlabel("Longest allele ÷ 90th percentile",fontsize=8,labelpad=3); aI.set_ylabel("Largest empty gap ÷ bulk spread",fontsize=8,labelpad=3); aI.tick_params(labelsize=8,length=2.5)
-aI.set_title("{:,} variable repeats".format(len(uv)),fontsize=8,loc="left",pad=4)
+aI.set_title("{:,} screened repeats".format(len(uvK)),fontsize=8,loc="left",pad=4)
+uv=u[vm]
 _cx=aI.inset_axes([0.05,0.62,0.03,0.2]); _cb=fig.colorbar(_im,cax=_cx); _tk2=[t for t in [1,10,100,1000] if t<=_Hs.max()]; _cb.set_ticks(_tk2); _cb.set_ticklabels([str(t) for t in _tk2]); _cb.ax.tick_params(labelsize=8,length=2); _cb.set_label("repeats per bin",fontsize=8,labelpad=2); _cx.yaxis.set_label_position("right")
-e3,f3,g3,h3,d1o,d2o=row(r3[1],O,V&~O,CO,CV,'Outlier','Variable',fig)
-e3.legend(handles=[plt.Rectangle((0,0),1,1,color=CO),plt.Rectangle((0,0),1,1,color=CV)],labels=['Outlier repeats','Variable repeats'],fontsize=8,frameon=False,loc='lower right')
+e3,f3,g3,h3,d1o,d2o=row(r3[1],O,~O,CO,CS,'Outlier','Screened',fig)
+e3.legend(handles=[plt.Rectangle((0,0),1,1,color=CO),plt.Rectangle((0,0),1,1,color=CS)],labels=['Outlier repeats','Other screened'],fontsize=8,frameon=False,loc='lower right')
 
 # ---- variable-filter examples (SD and outlier-allele criteria), same style as the outlier examples
 rv=np.random.default_rng(11)
