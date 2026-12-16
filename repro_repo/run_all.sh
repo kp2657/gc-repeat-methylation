@@ -13,3 +13,5 @@ python -u 02b_tss_utr_distance.py
 FIG1_NEW="$WORK/fig1_new" FIG1_BED="$BED" FIG1_A0="$WORK/a0" FIG1_SCREEN="$WORK/screen_all_loci.csv" python -u 03f_fig1_new_universe.py
 sh run_fig2.sh
 sh run_fig3.sh
+
+# Fig 2/3 locked rebuild order: lv_423a, lv_423c, lv_423d, lv_423f, lv_423e; lv_424b, lv_424c, lv_424d, lv_425a, lv_422, lv_413, lv_426

@@ -34,3 +34,6 @@ Rule: nothing already used by a locked figure is moved; new data for the 1,651 n
 - Fig 3 on new loci (locked outliers only): fs407n scan 931 tested; relaxed rerun fs417n 193 of 284 tested; pooled 1,124 tested, 73 at P<=0.05, 0 at BH q<0.05 (4 loci at the 2e-4 permutation floor miss at pooled n). SuSiE not run (no calls).
 - Fig 2 on new loci: 17 after eta; SuSiE passes 2 (idx 160, 1295). Not yet merged into the Fig 2 funnel or draft.
 - Person-level files (region_means, hap_rows) are NOT in the repo; they stay under pilot/new_methyl/ in the workspace.
+
+## Fig 2 (564) and Fig 3 (43) locked rebuild, 2026-12-16
+Scripts in stages/: lv_423a_fig2_A, lv_423c/d/f/e (Fig 2 panels + compose), lv_424b/c/d, lv_425a, lv_422, lv_413, lv_426 (Fig 3 panels + compose v20). Inputs are person-level INTERNAL tables kept outside the repo.
