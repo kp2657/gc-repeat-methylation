@@ -26,3 +26,11 @@ Rule: nothing already used by a locked figure is moved; new data for the 1,651 n
 
 ## E. Decisions and logs
 - Project docs: claude/overnight-2026-12-15-array-build-log.md (decisions: same Fig 2 rules for new loci, flanks only, no promoters/islands), claude/wiring-status-and-pass-2026-12-14.md (stale)
+
+
+## New-loci Fig 2/3 wiring (2026-12-15)
+- Code: stages/new_loci/ (126n array/CpG extract, new_shim.py, 241n permscan, 226n eta, 266n replication, 108n SuSiE, fig3n/ scan 407n and relaxed rerun 417n with patched 404n/406n/404rn/406rn).
+- Locked Fig 1 flags (89,841 loci; 2,735 outlier, 9,395 variable): stages/outputs/new_loci/screen_supported_LOCKED_fig1_flags.csv (source ~/a0_full/screen_supported.csv). Matched to the 1,651 new loci by chrom+start: fig1_outlier_flags_new1651_INTERNAL.csv (1,215 outliers). The reconstructed-flag version was discarded (renamed SUPERSEDED in workspace, not in repo).
+- Fig 3 on new loci (locked outliers only): fs407n scan 931 tested; relaxed rerun fs417n 193 of 284 tested; pooled 1,124 tested, 73 at P<=0.05, 0 at BH q<0.05 (4 loci at the 2e-4 permutation floor miss at pooled n). SuSiE not run (no calls).
+- Fig 2 on new loci: 17 after eta; SuSiE passes 2 (idx 160, 1295). Not yet merged into the Fig 2 funnel or draft.
+- Person-level files (region_means, hap_rows) are NOT in the repo; they stay under pilot/new_methyl/ in the workspace.
