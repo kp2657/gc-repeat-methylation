@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Fig 1 end-to-end driver. No path arguments: every input comes from config/config_inputs.py.
+Usage: python3 run_fig1.py [--dry]   Writes everything under ~/fig1_run/ (never into the repo, never over locked figures)."""
+import os,sys,shutil,subprocess,hashlib,glob
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE+"/config")
+from config_inputs import INPUTS,W
+RUN=os.path.expanduser("~/fig1_run/"); ST=RUN+"stages/"; OUT=RUN+"out/"; NEW=RUN+"fig1_new/"
+A0=INPUTS["trgt_genotype_arrays_dir"]["path"]; GBED=INPUTS["gc_rich_mappable_loci_bed"]["path"]
+for k,v in INPUTS.items():
+    if not os.path.exists(v["path"]): sys.exit("MISSING input "+k+": "+v["path"])
+DRY="--dry" in sys.argv
+os.makedirs(RUN,exist_ok=True)
+if os.path.exists(ST): shutil.rmtree(ST)
+shutil.copytree(HERE+"/stages",ST,ignore=shutil.ignore_patterns("outputs","__pycache__","inputs*"))
+open(ST+"config.py","w").write('import os\nIN="'+W+'pipeline/inputs/"\nOUT="'+OUT+'"\nTHRESH=5\nMINFAR=1\nMINLEN=4\n')
+os.makedirs(OUT,exist_ok=True)
+BED=RUN+"screen_bed_motifs.bed"; SCR=RUN+"screen_all_robust2.csv"; SUP=RUN+"screen_supported_robust2.csv"
+env=dict(os.environ,FIG1_NEW=NEW,FIG1_BED=BED,FIG1_SCREEN=SUP,FIG1_A0=A0,PYTHONPATH=ST)
+py=sys.executable
+steps=[("00a",[py,"00a_make_screen_bed.py",GBED,BED]),
+ ("00r",[py,"00r_fig1_screen_robust2.py",A0,BED,SCR,"12"]),
+ ("00yr2",[py,"00yr2_outlier_min_support_robust_notail.py",A0,BED,SCR,SUP]),
+ ("00z",[py,"00z_fig1_legacy_bridge.py",SUP,BED,NEW]),
+ ("02b",[py,"02b_tss_utr_distance.py"]),
+ ("02",[py,"02_promoter_island.py"]),
+ ("03k",[py,"03k_fig1_robust_variable.py"]),
+ ("03l",[py,"03l_fig1_final_cosmetics.py"])]
+for n,c in steps:
+    print("STAGE",n,flush=True)
+    if DRY: print("  ",c); continue
+    if n=="03k": # 03k reads stage-02b output from draft_robust/
+        os.makedirs(OUT+"draft_robust/fig1",exist_ok=True); shutil.copy(OUT+"fig1/locus_tss_utr_dist.csv",OUT+"draft_robust/fig1/")
+    with open(RUN+n+".log","w") as lf: r=subprocess.run(c,cwd=ST,env=env,stdout=lf,stderr=subprocess.STDOUT)
+    if r.returncode: sys.exit("FAILED "+n+" see "+RUN+n+".log")
+if not DRY:
+    sys.path.insert(0,HERE+"/stages"); import fontguard
+    fontguard.check_pdf_fonts(*glob.glob(OUT+"figs/*/*.pdf"))
+    with open(RUN+"MANIFEST.md5","w") as m:
+        for p in sorted(glob.glob(OUT+"figs/*/*.png")+glob.glob(OUT+"fig1/*.csv")+[SCR,SUP]+glob.glob(NEW+"*.csv")):
+            m.write(hashlib.md5(open(p,"rb").read()).hexdigest()+"  "+p+"\n")
+    print("DONE; manifest",RUN+"MANIFEST.md5")
