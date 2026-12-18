@@ -15,3 +15,14 @@ if not hasattr(Text,"_draw_true"):
         return Text._draw_true(self,renderer)
     Text.draw=_draw
     atexit.register(lambda:print("FONTGUARD forced",_c["forced"],"already-Nimbus",_c["ok"],flush=True))
+
+
+def check_pdf_fonts(*paths):
+    """Raise if any saved PDF embeds a non-Nimbus font (run at end of a figure stage)."""
+    import re
+    for p in paths:
+        b=open(p,"rb").read()
+        names=set(re.findall(rb"/FontName\s*/(?:[A-Z]{6}\+)?([A-Za-z0-9\-]+)",b))
+        bad=[n.decode() for n in names if not n.decode().startswith("NimbusSans")]
+        if bad: raise RuntimeError("non-Nimbus fonts embedded in "+p+": "+str(bad))
+        print("FONTCHECK ok",p,sorted(n.decode() for n in names))
