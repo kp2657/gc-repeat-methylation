@@ -5,7 +5,7 @@ import os,sys,shutil,subprocess,hashlib,glob
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE+"/config")
 from config_inputs import INPUTS,W,check_inputs
 RUN=os.path.expanduser("~/fig1_run/"); ST=RUN+"stages/"; OUT=RUN+"out/"; NEW=RUN+"fig1_new/"
-A0=INPUTS["trgt_genotype_arrays_dir"]["path"]; GBED=INPUTS["gc_rich_mappable_loci_bed"]["path"]
+A0=INPUTS["universe_arrays_dir"]["path"]; GBED=INPUTS["universe_locus_bed"]["path"]
 for k,v in INPUTS.items():
     if not os.path.exists(v["path"]): sys.exit("MISSING input "+k+": "+v["path"])
 check_inputs()

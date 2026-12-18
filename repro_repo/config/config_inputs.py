@@ -24,3 +24,14 @@ def check_inputs():
         for f,sz in c.get("files",{}).items():
             if os.path.getsize(os.path.join(p,f))!=sz: raise SystemExit("INPUT CHANGED "+k+"/"+f)
     print("inputs verified",len(CHECKS))
+
+
+# Added 2026-12-18: the Fig 1 chain's supported screen table (output of stage 00yr2, byte-equal to driver run). Figs 2 and 3 take their locus universe from it.
+INPUTS["fig1_screen_supported"]=dict(path=W+"pilot/fig1_screen_supported_robust2_2026-12-18.csv",rows=89841,note="stage 00yr2 output; 3,522 variable (3,423 autosomal), 2,735 outlier; supersedes screen_all_robust2 for universe definitions")
+CHECKS["fig1_screen_supported"]=dict(md5="e72b4466dc37a0dd8af0d097a9b3016f")
+
+# Added 2026-12-18: 124,672-locus universe (funnel genotypable loci) merged old+new TRGT genotypes; built by stages 00g and 00i.
+INPUTS["universe_arrays_dir"]=dict(path=W+"pilot/universe_124672_inputs", rows=124672, note="a1.npy a2.npy (124672 x 12050, bp, -1 missing; symlinks to pilot/merged_universe), persons.txt, loci.tsv; person-level, never in git")
+INPUTS["universe_locus_bed"]=dict(path=W+"pilot/universe_124672_inputs/gc_rich_mappable_loci.bed", rows=124672, note="11-col locus table for the universe, row order = a1/a2 rows (00i); cols 1-5 read by 00a")
+CHECKS["universe_locus_bed"]=dict(md5="8e8eeeb823dfa88d8c998a0320557f7d")
+CHECKS["universe_arrays_dir"]=dict(files={"a1.npy":6009190528,"a2.npy":6009190528,"persons.txt":96396})
