@@ -1,0 +1,4 @@
+variable loci (all chromosomes): 3522
+variable loci (autosomal): 3423
+autosomal in 12,034 scan set: 3173
+autosomal NOT in scan set (need BAM scan): 250
