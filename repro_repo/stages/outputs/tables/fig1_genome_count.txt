@@ -1,0 +1,6 @@
+persons.txt lines: 12050
+unique person ids: 12050
+a1 shape (loci, persons): (89841, 12050)
+a2 shape: (89841, 12050)
+Fig 1 panel A prints: 12,050
+match: True
