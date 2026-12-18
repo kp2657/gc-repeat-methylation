@@ -3,11 +3,12 @@
 Usage: python3 run_fig1.py [--dry]   Writes everything under ~/fig1_run/ (never into the repo, never over locked figures)."""
 import os,sys,shutil,subprocess,hashlib,glob
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE+"/config")
-from config_inputs import INPUTS,W
+from config_inputs import INPUTS,W,check_inputs
 RUN=os.path.expanduser("~/fig1_run/"); ST=RUN+"stages/"; OUT=RUN+"out/"; NEW=RUN+"fig1_new/"
 A0=INPUTS["trgt_genotype_arrays_dir"]["path"]; GBED=INPUTS["gc_rich_mappable_loci_bed"]["path"]
 for k,v in INPUTS.items():
     if not os.path.exists(v["path"]): sys.exit("MISSING input "+k+": "+v["path"])
+check_inputs()
 DRY="--dry" in sys.argv
 os.makedirs(RUN,exist_ok=True)
 if os.path.exists(ST): shutil.rmtree(ST)  # stages are always re-copied from the repo
