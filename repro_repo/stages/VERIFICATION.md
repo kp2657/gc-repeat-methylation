@@ -21,3 +21,7 @@ Each stage was rerun from scripts in a scratch folder (outputs written outside t
 Font note: 03k and 03l now import stages/fontguard.py, which registers stages/fonts/NimbusSans-*.otf. matplotlib logs one 'weight bold' warning on the first lookup, but the bold request resolves to NimbusSans-Bold.otf; the PDF embeds Nimbus Sans Regular, Bold and Italic only.
 
 Font check: fontguard.check_pdf_fonts on the rerun PDF found only NimbusSans-Regular, Bold, Italic.
+
+## Full driver run (run_fig1.py, no path arguments), 2026-12-18
+All eight stages (00a, 00r, 00yr2, 00z, 02b, 02, 03k, 03l) ran from the repo scripts and registry inputs. Screen, supported screen and both bridge tables are equal to the reference files; counts 89,841 loci / 89,750 screened / 3,522 variable / 2,735 outlier / 139,660 GC-rich. Embedded fonts: Nimbus Sans only. Two consecutive runs from 03k give byte-identical PNGs (md5 7ad0b320...), equal to the earlier verified rerun.
+Fix found by this run: tied motifs in the bottom motif panels were ordered by set iteration (varies between Python processes); 03k and 03l now tie-break by motif name.

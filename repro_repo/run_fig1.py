@@ -10,10 +10,10 @@ for k,v in INPUTS.items():
     if not os.path.exists(v["path"]): sys.exit("MISSING input "+k+": "+v["path"])
 DRY="--dry" in sys.argv
 os.makedirs(RUN,exist_ok=True)
-if os.path.exists(ST): shutil.rmtree(ST)
+if os.path.exists(ST): shutil.rmtree(ST)  # stages are always re-copied from the repo
 shutil.copytree(HERE+"/stages",ST,ignore=shutil.ignore_patterns("outputs","__pycache__","inputs*"))
 open(ST+"config.py","w").write('import os\nIN="'+W+'pipeline/inputs/"\nOUT="'+OUT+'"\nTHRESH=5\nMINFAR=1\nMINLEN=4\n')
-os.makedirs(OUT,exist_ok=True)
+for d in ["tables","figs","fig1","draft_robust/fig1"]: os.makedirs(OUT+d,exist_ok=True)
 BED=RUN+"screen_bed_motifs.bed"; SCR=RUN+"screen_all_robust2.csv"; SUP=RUN+"screen_supported_robust2.csv"
 env=dict(os.environ,FIG1_NEW=NEW,FIG1_BED=BED,FIG1_SCREEN=SUP,FIG1_A0=A0,PYTHONPATH=ST)
 py=sys.executable
@@ -25,7 +25,11 @@ steps=[("00a",[py,"00a_make_screen_bed.py",GBED,BED]),
  ("02",[py,"02_promoter_island.py"]),
  ("03k",[py,"03k_fig1_robust_variable.py"]),
  ("03l",[py,"03l_fig1_final_cosmetics.py"])]
+START=sys.argv[sys.argv.index("--from")+1] if "--from" in sys.argv else None
+seen=START is None
 for n,c in steps:
+    if n==START: seen=True
+    if not seen: continue
     print("STAGE",n,flush=True)
     if DRY: print("  ",c); continue
     if n=="03k": # 03k reads stage-02b output from draft_robust/
