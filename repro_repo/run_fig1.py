@@ -23,12 +23,13 @@ shutil.copytree(HERE+"/config",RUN+"config",ignore=shutil.ignore_patterns("__pyc
 open(ST+"config.py","w").write('import os\nIN="'+W+'pipeline/inputs/"\nOUT="'+OUT+'"\nTHRESH=5\nMINFAR=1\nMINLEN=4\n')
 for d in ["tables","figs","fig1","draft_robust/fig1"]: os.makedirs(OUT+d,exist_ok=True)
 BED=RUN+"screen_bed_motifs.bed"; SCR=RUN+"screen_all_robust2.csv"; SUP=RUN+"screen_supported_robust2.csv"
-env=dict(os.environ,FIG1_NEW=NEW,FIG1_BED=BED,FIG1_SCREEN=SUP,FIG1_A0=A0,FIG1_LOCUS_TABLE=LT,PYTHONPATH=ST,FIG1_RECEIPTS=W+"pilot/funnel_2026-12-18_ml2/funnel_receipts.tsv",FIG1_FLAGS=W+"pilot/funnel_2026-12-18_ml2/locus_flags.tsv")
+env=dict(os.environ,FIG1_NEW=NEW,FIG1_BED=BED,FIG1_SCREEN=SUP,FIG1_A0=A0,FIG1_LOCUS_TABLE=LT,PYTHONPATH=ST,FIG1_SPREAD=OUT+"fig1/robust_spread_per_locus.csv",FIG1_RECEIPTS=W+"pilot/funnel_2026-12-18_ml2/funnel_receipts.tsv",FIG1_FLAGS=W+"pilot/funnel_2026-12-18_ml2/locus_flags.tsv")
 py=sys.executable
 steps=[("00a",[py,"00a_make_screen_bed.py",GBED,BED]),
  ("00r",[py,"00r_fig1_screen_robust2.py",A0,BED,SCR,"12"]),
  ("00yr2",[py,"00yr2_outlier_min_support_robust_notail.py",A0,BED,SCR,SUP]),
  ("00z",[py,"00z_fig1_legacy_bridge.py",SUP,BED,NEW]),
+ ("02d",[py,"02d_robust_spread_per_locus.py",A0,SUP,OUT+"fig1/robust_spread_per_locus.csv"]),
  ("02b2",[py,"02b2_locus_annotation_dist.py",LT,OUT+"fig1/"]),
  ("02c",[py,"02c_catalog_features.py",LT,OUT+"fig1/"]),
  ("02",[py,"02_promoter_island.py"]),

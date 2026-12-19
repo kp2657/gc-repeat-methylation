@@ -170,7 +170,7 @@ rowg=GridSpecFromSubplotSpec(1,2,subplot_spec=gs[1],width_ratios=[1.25,4.0],wspa
 # density of variable repeats on the two outlier criteria (no outlier colouring)
 axDen=fig.add_subplot(rowg[0])
 _scr=pd.read_csv(os.environ["FIG1_SCREEN"]).set_index("bed_idx").loc[u.idx.values]; _ok=np.ones(len(_scr),bool)  # single-screen stats, row-aligned with the universe
-_per=pd.read_csv(os.path.expanduser("~/workspace/workspace-outputs/20261117_AFF3_lrwgs_census/pipeline/outputs/robust_spread_per_locus_2026-12-16.csv")).set_index("bed_idx"); _sd=_scr.sd_units.values.astype(float); _na=_scr.n_alleles.values.astype(float); _po=np.zeros(len(_sd)); _nz=np.zeros(len(_sd))
+_per=pd.read_csv(os.environ["FIG1_SPREAD"]).set_index("bed_idx"); _sd=_scr.sd_units.values.astype(float); _na=_scr.n_alleles.values.astype(float); _po=np.zeros(len(_sd)); _nz=np.zeros(len(_sd))
 _THR_PCT=0.2; _xi=_per.sigma_iqr.reindex(u.idx.values).fillna(0).values; _ym=_per.sigma_mad.reindex(u.idx.values).fillna(0).values; _isvar=_scr.variable.values.astype(bool); print("screened plotted",len(_sd),"variable",int(_isvar.sum()),"IQR>=1",int((_xi>=1).sum()),"MAD>=1",int((_ym>=1).sum()))
 xs_=np.log10(np.clip(_xi,0.01,None)); ys_=np.log10(np.clip(_ym,0.01,None))
 XR=[-2,2.4]; YR=[-2,2.0]
