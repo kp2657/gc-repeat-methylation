@@ -15,8 +15,8 @@ res={}
 NEWD=os.environ.get("FIG1_NEW",C+"fig1_new/"); BEDP=os.environ["FIG1_BED"]  # bridge output dir (00z) and the genotyping BED
 u=pd.read_csv(NEWD+"outlier_calls_v4.csv"); fl=pd.read_csv(NEWD+"variable_repeat_flags.csv"); assert (u.idx.values==fl.bed_idx.values).all()
 B=pd.read_csv(BEDP,sep=chr(9),header=None,usecols=[0,1,2],names=["chrom","start_0based","end_1based"]).iloc[u.idx.values].reset_index(drop=True)
-g0=pd.read_csv(IN+"build/gcrich_loci.tsv.gz",sep=chr(9)).drop_duplicates(["chrom","start_0based","end_1based"]); td=pd.read_csv(C+"fig1/locus_tss_utr_dist.csv")
-m=B.merge(g0,on=["chrom","start_0based","end_1based"],how="left").merge(td,on=["chrom","start_0based","end_1based"],how="left")
+g0=pd.read_csv(os.environ["FIG1_LOCUS_TABLE"],sep=chr(9)).drop_duplicates(["chrom","start_0based","end_1based"]); td=pd.read_csv(OUT+"fig1/locus_annotation_dist.csv")  # locus table (motif) + 02b2 distances, both for the current universe
+m=B.merge(g0,on=["chrom","start_0based","end_1based"],how="left").merge(td,on=["chrom","start_0based","end_1based"],how="left").merge(pd.read_csv(OUT+"fig1/locus_catalog_features.csv").drop_duplicates("LocusId").rename(columns={"GencodeGeneName":"gene"}),on="LocusId",how="left")
 m["MotifSize"]=m.CanonicalMotif.fillna("").str.len(); m["RepeatMaskerIntervals"]=np.nan; m["idx"]=np.arange(len(m))
 dd=pd.DataFrame({"island":m.cpgi_distance_bp.values,"TSS":m.TSS_dist.values,"5' UTR":m.UTR5_dist.values}); yF=u["outlier"].values.astype(bool); F,islF,tssF,utrF=features(m,dd); F.pop("No RepeatMasker overlap",None)
 # reproducible Variable set (00_variable_set.py): SD >= 1 repeat unit or ≥0.2% outlier alleles of alleles (Tukey fences)

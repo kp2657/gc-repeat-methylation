@@ -10,3 +10,10 @@ Run: python3 run_fig1.py  (add --dry to print the commands). No path arguments; 
 | A-O figure | 03k, 03l | 03k_fig1_robust_variable.py, 03l_fig1_final_cosmetics.py | all of the above | fig1_main_outlier_repeats PNG/PDF |
 
 See stages/VERIFICATION.md for pass/hold status. Not in the chain: 03j (superseded), run_all.sh and fig1_rules.py (old rule, on hold).
+
+## 2026-12-18 LOCK (c): new-design Figure 1 (v8)
+- Official figure = stage 03p_fig1_sketch.py (driver stage 03p; replaces 03l). Output fig1_main_outlier_repeats.png md5 0a00f56745f64742debc1641a6e5b51f, .pdf md5 073fe8570436e569e1e76cc606d690ab.
+- Universe: 101,019 genotyped loci (funnel: catalog 5,660,978 -> GC-rich 205,173 -> mappable + canonical motif length >= 2 -> genotypable), inputs registered in config/config_inputs.py (pilot/universe_ml2_inputs). Screened 101,015; variable 5,618; outlier 3,847; overlap 357.
+- Two consecutive runs of run_fig1.py --from 03p gave byte-identical PNGs. A full run from 00a under the new config is still to be done.
+- Known unregistered input: 03p reads robust_spread_per_locus_2026-12-16.csv by hard-coded path (to be moved into config).
+- Superseded: previous arrow design kept as fig1_main_outlier_repeats_superseded_2026-12-18c.*
