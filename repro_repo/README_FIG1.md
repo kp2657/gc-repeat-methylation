@@ -17,3 +17,6 @@ See stages/VERIFICATION.md for pass/hold status. Not in the chain: 03j (supersed
 - Two consecutive runs of run_fig1.py --from 03p gave byte-identical PNGs. A full run from 00a under the new config is still to be done.
 - Known unregistered input: 03p reads robust_spread_per_locus_2026-12-16.csv by hard-coded path (to be moved into config).
 - Superseded: previous arrow design kept as fig1_main_outlier_repeats_superseded_2026-12-18c.*
+
+## RE-LOCK 2026-12-18 (spread-input fix)
+Panel F previously read a stale spread file in the old locus numbering. Stage 02d now computes it on the 101,019-locus universe. Official PNG md5 bb47bde96de7bb0011d2cb1507e38851 (reproduced byte-identically on a second run; PDF bytes differ run to run, PNG is the anchor). Previous lock (0a00f567...) superseded.
