@@ -21,5 +21,5 @@ w = 0.38; xs = np.arange(2); c.bar(xs - w / 2, cnt[0], w, color=OKI["blue"], lab
 c.set_xticks(xs); c.set_xticklabels(["gain", "loss"]); c.set_ylabel("loci"); c.legend(frameon=False, loc="upper left"); c.set_ylim(0, max(max(cnt[0]), max(cnt[1]), 1) * 1.5); c.set_title("C  Fine-mapped", loc="left", fontweight="bold")
 d = ax[3]; v = fl.lead_snp_r_repeat.abs().dropna(); d.hist(v, bins=np.linspace(0, 1, 21), color=OKI["grey"]); d.set_xlabel("|r| lead SNP vs repeat"); d.set_ylabel("loci"); d.set_title("D  Lead SNP", loc="left", fontweight="bold")
 for aa in ax: aa.spines[["top", "right"]].set_visible(False)
-b2.spines[["top"]].set_visible(False); fig.suptitle("%s: eta2 >= %.2f (provisional)" % (FIG, ETA), fontsize=8, y=1.02)
+b2.spines[["top"]].set_visible(False); fig.suptitle("%s: eta2 >= %.2f" % (FIG, ETA), fontsize=8, y=1.02)
 fig.tight_layout(w_pad=2.5); fig.text(0.02, -0.03, NA_TXT, fontsize=7); fig.savefig(OD + "fig_%s_panels.png" % EXPO, dpi=300, bbox_inches="tight"); fig.savefig(OD + "fig_%s_panels.pdf" % EXPO, bbox_inches="tight"); print("saved")

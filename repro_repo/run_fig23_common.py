@@ -19,4 +19,5 @@ def main(expo, gain, outlier_only, eta, start="prep"):
         if s == "combine": run("12d_combine_fig2.py", F23_EXPO=expo)
         if s == "finemap": run("13_finemap.py", F23_EXPO=expo, F23_GAIN_ONLY="1" if gain else "0", F23_ETA=str(eta), F23_WORKERS="15")
         if s == "funnel": run("14_funnel.py", F23_EXPO=expo, F23_GAIN_ONLY="1" if gain else "0", F23_ETA=str(eta))
+        if s == "funnel": run("15_figure.py", F23_EXPO=expo, F23_ETA=str(eta))
     print("FIG DONE", expo, flush=True)
