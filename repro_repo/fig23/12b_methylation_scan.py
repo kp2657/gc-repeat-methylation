@@ -96,6 +96,7 @@ def job(args):
 if __name__ == "__main__":
     only = os.environ.get("F23_ONLY"); jobs = [(s, "chr%d" % c) for s in ["old", "new1", "new2"] for c in range(1, 23)]
     if only: jobs = [j for j in jobs if (j[0] + "_" + j[1]) in only.split(",")]
+    jobs = [j for j in jobs if not os.path.exists(SD + j[0] + "_" + j[1] + ".csv")]
     jobs = [j for j in jobs if os.path.exists(OUT + "meth/" + j[0] + "_" + j[1] + ".npz")]
     with Pool(int(os.environ.get("F23_WORKERS", "8"))) as P:
         for r in P.imap_unordered(job, jobs): print(r, flush=True)
