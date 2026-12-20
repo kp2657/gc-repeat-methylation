@@ -4,10 +4,10 @@ Fixed rules: flank CpGs only (F23_FLANK_ONLY=1); exposure and methylation residu
 (missing methylation imputed by ancestry mean before residualising, then zero); per-CpG score z = r*sqrt(n-2) on available persons;
 window = shared rule (>=3 CpGs, gap 200 bp, max sum/sqrt(width), two-sided); permutation of the exposure residual
 within ancestry strata, adaptive (stop at 10 exceedances, max 10,000), p=(exceed+1)/(n+1).
-Env: F23_SHIFT (negative control: use another locus exposure), F23_OUT, F23_EXPO (sum|long|short), F23_MAXPERM, F23_WORKERS, F23_ONLY. Writes F23_OUT/scan_EXPO/SET_CHROM.csv"""
+Env: F23_OUTLIER_ONLY=1 (Fig 3: outlier loci only), F23_SHIFT (negative control: use another locus exposure), F23_OUT, F23_EXPO (sum|long|short), F23_MAXPERM, F23_WORKERS, F23_ONLY. Writes F23_OUT/scan_EXPO/SET_CHROM.csv"""
 import os, sys, numpy as np, pandas as pd, time
 from multiprocessing import Pool
-OUT = os.environ["F23_OUT"]; EXPO = os.environ.get("F23_EXPO", "sum"); SHIFT = int(os.environ.get("F23_SHIFT", "0")); MAXPERM = int(os.environ.get("F23_MAXPERM", "10000"))
+OUT = os.environ["F23_OUT"]; EXPO = os.environ.get("F23_EXPO", "sum"); OUTLIER_ONLY = os.environ.get("F23_OUTLIER_ONLY", "0") == "1"; SHIFT = int(os.environ.get("F23_SHIFT", "0")); MAXPERM = int(os.environ.get("F23_MAXPERM", "10000"))
 RSTOP = 10; BATCH = 500; MINW = 3; GAP = 200; FLANK_ONLY = os.environ.get("F23_FLANK_ONLY", "1") == "1"
 SD = OUT + "scan_" + EXPO + ("_shift%d" % SHIFT if SHIFT else "") + "/"; os.makedirs(SD, exist_ok=True)
 def blocks(pos):
@@ -45,8 +45,10 @@ def job(args):
     cov = np.column_stack([np.ones(len(pers)), pers["age"].values, pers["male"].values, pcs, A]).astype(float)
     okc = np.isfinite(cov).all(1)
     rng = np.random.default_rng(sum(ord(c) for c in sname + chrom + EXPO))
+    OUTL = dict(zip(mp["bed_idx"].astype(int), mp["outlier"].astype(bool)))
     rows = []
     for li in range(len(bed)):
+        if OUTLIER_ONLY and not OUTL[int(bed[li])]: continue
         e0 = np.asarray(L[(row[int(bed[li])] + SHIFT) % L.shape[0]], dtype=float); k = (POS[li] >= 0)
         if FLANK_ONLY: k = k & (~INT[li])
         base = dict(bed_idx=int(bed[li]), chrom=chrom, packed_set=sname, n_cpg=int(k.sum()))
