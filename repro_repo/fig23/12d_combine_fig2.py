@@ -12,8 +12,8 @@ OD = OUT + "fig2_" + EXPO + "/"; os.makedirs(OD, exist_ok=True)
 def bh(p):
     p = np.asarray(p, float); n = len(p); o = np.argsort(p); q = np.empty(n); r = p[o] * n / (np.arange(n) + 1)
     q[o] = np.minimum.accumulate(r[::-1])[::-1]; return np.minimum(q, 1)
-S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(OUT + "scan_" + EXPO + "/*.csv"))], ignore_index=True)
-A = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(OUT + "scan_" + EXPO + "_anc/*.csv"))], ignore_index=True)
+S = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(OUT + "scan_" + EXPO + "/*.csv")) if os.path.getsize(f) > 2], ignore_index=True)
+A = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(OUT + "scan_" + EXPO + "_anc/*.csv")) if os.path.getsize(f) > 2], ignore_index=True)
 D = S.merge(A, on="bed_idx", how="left"); anc = [c[5:] for c in A.columns if c.startswith("beta_")]
 ok = D.status == "ok"; D["q_disc"] = np.nan; D.loc[ok, "q_disc"] = bh(D.loc[ok, "p"].values)
 D["discovery"] = D.q_disc < 0.05
