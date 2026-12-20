@@ -8,6 +8,7 @@ OD = OUT + "fig_" + EXPO + "_final/"; os.makedirs(OD, exist_ok=True)
 T = pd.read_csv(OUT + "fig2_" + EXPO + "/locus_table.csv"); mp = pd.read_csv(OUT + "locus_packed_map.csv")
 U = mp[mp.outlier] if EXPO == "long" else mp
 fs = glob.glob(OUT + "finemap_" + EXPO + "/*.csv"); F = pd.concat([pd.read_csv(f) for f in fs]) if fs else pd.DataFrame(columns=["bed_idx"])
+F = F.rename(columns={"status": "fm_status", "n": "fm_n"})
 D = U[["bed_idx", "chrom", "start", "end"]].merge(T.drop(columns=["chrom"]), on="bed_idx", how="left").merge(F, on="bed_idx", how="left")
 D["direction"] = np.where(D.sign == 1, "gain", np.where(D.sign == -1, "loss", ""))
 na = D[(D.status != "ok") | (D.n_testable.fillna(0) < 1)].copy()
