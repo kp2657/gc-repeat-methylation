@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Fig 3 stage 30: haplotype-tagged read lengths at the locked outlier loci. One pass per person (pysam), every locus fetched from the indexed haplotagged BAM.
 Per spanning read (MAPQ>=20, primary, aligned across repeat +-ANCH bp): HP tag (0 if untagged) and tract length in bp = query span between the two anchors minus 2*ANCH, found by walking the CIGAR (no per-base arrays, no methylation tags). Haplotype-resolved flank methylation comes from the packed pb-CpG-tools haplotype beds (stage 12a inputs), keyed by the same HP.
-Env: F3_OUT, F3_LOCI (csv bed_idx,chrom,start,end), F3_PERS (csv with person), F3_N (0=all), F3_SHARD, F3_NSH, F3_WORKERS. Out: F3_OUT/reads/<person>.tsv.gz (internal, never in git). Resumable."""
+Env: F3_SEL (optional csv person,bed_idx from stage 29: only those loci are read), F3_OUT, F3_LOCI (csv bed_idx,chrom,start,end), F3_PERS (csv with person), F3_N (0=all), F3_SHARD, F3_NSH, F3_WORKERS. Out: F3_OUT/reads/<person>.tsv.gz (internal, never in git). Resumable."""
 import os, time, pandas as pd, pysam
 from concurrent.futures import ProcessPoolExecutor
 E = os.environ; OUT = E["F3_OUT"]; ANCH = 30
 os.makedirs(OUT + "/reads", exist_ok=True)
 loci = pd.read_csv(E["F3_LOCI"])
+SEL = None
+if E.get("F3_SEL"):
+    _s = pd.read_csv(E["F3_SEL"]); SEL = {int(k): set(v.bed_idx) for k, v in _s.groupby("person")}
 LR = os.path.expanduser("~/workspace/vwb-aou-datasets-controlled-v9/v9/wgs/long_read/haplotagged_bams/")
 def qat(rd, rpos):
     """query offset aligned at reference position rpos (first aligned base at or after rpos), or None"""
@@ -26,7 +29,8 @@ def scan(p):
     path = LR + "%s.bam" % p
     if not os.path.exists(path): return p, -2, 0
     t0 = time.time(); af = pysam.AlignmentFile(path, "rb"); rows = []
-    for r in loci.itertuples():
+    L = loci if SEL is None else loci[loci.bed_idx.isin(SEL.get(int(p), set()))]
+    for r in L.itertuples():
         S, Ee = int(r.start), int(r.end)
         try: it = af.fetch(r.chrom, S - 5, Ee + 5)
         except Exception: continue
