@@ -41,3 +41,11 @@ INPUTS["trexplorer_catalog"]=dict(path=W+"pilot/catalog/TR_catalog.5660978_loci.
 
 INPUTS["refseq_curated"]=dict(path=W+"pipeline/inputs/ncbiRefSeqCurated.txt.gz",md5="b079f98248c868e745f9cce1c48b703c",size=4801131,note="UCSC RefSeq curated; copied 2026-11-22 from ~/clust (inputs/SOURCES.tsv)")
 INPUTS["cpg_islands"]=dict(path=W+"pipeline/inputs/cpgIslandExt.txt.gz",md5="17da03fd8be6e33d2c09228df677a0f8",size=717984,note="UCSC cpgIslandExt; copied 2026-11-22 from ~/clust (inputs/SOURCES.tsv)")
+
+# Fig 2 / Fig 3 inputs (registered 2026-12-21)
+INPUTS["universe_locus_table"]=dict(path=W+"pilot/universe_ml2_inputs/locus_table_ml2.tsv", md5="7807bbe6d6f5ef48e6ac67cfcfaac43c", note="101,019-locus numbering (new_index = bed_idx), ReferenceMotif/CanonicalMotif; motif length gives repeat units in Fig 3 panels")
+INPUTS["ancestry_preds"]=dict(path=os.path.expanduser("~/fig23_run/ancestry_preds.tsv"), md5="32f65dc22a91581985b2ecfc23b5a2f3", size=220856406, note="copy of All of Us v9 ancestry_preds.tsv (see fig23/run_prep.py)")
+INPUTS["packed_cpg_dirs"]=dict(path=os.path.expanduser("~/cpg_packed*"), note="per-person packed pb-CpG-tools haplotype CpG arrays (person.npy + person.off.npy); sets old=11788, new1=11788, new2=11788 persons; person-level, never in git")
+INPUTS["haplotagged_bams"]=dict(path=os.path.expanduser("~/workspace/vwb-aou-datasets-controlled-v9/v9/wgs/long_read/haplotagged_bams/"), note="All of Us v9 PacBio haplotagged BAMs (gcsfuse mount), read by fig3/30_hap_reads.py; HP tag gives haplotype")
+CHECKS["universe_locus_table"]=dict(md5="7807bbe6d6f5ef48e6ac67cfcfaac43c")
+CHECKS["ancestry_preds"]=dict(md5="32f65dc22a91581985b2ecfc23b5a2f3")
