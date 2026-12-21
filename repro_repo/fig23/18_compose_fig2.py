@@ -16,7 +16,7 @@ lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").
 lt = lt.merge(cat[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
 mp = pd.read_csv(OUT + "locus_packed_map.csv"); rowof = dict(zip(mp.bed_idx.values, range(len(mp)))); Lm = np.load(OUT + "len_sum.npy", mmap_mode="r")
 t = T[T.status == "ok"].copy(); rows = np.array([rowof[b] for b in t.bed_idx.astype(int)]); order = np.argsort(rows); sd = np.empty(len(t)); sd[order] = np.nanstd(np.asarray(Lm[rows[order]], dtype=np.float32), axis=1)
-t["sd"] = sd; t = t[t.sd > 0].copy(); t["slope"] = t.meta_beta * t.sd; LIM = float(np.nanpercentile(t.slope.abs(), 99.5)); t["rep"] = t.replicated.fillna(False).astype(bool)
+t["sd"] = sd; t = t[t.sd > 0].copy(); t["slope"] = t.meta_beta * t.sd; LIM = float(np.nanpercentile(t.slope.abs(), 99.5)); t["rep"] = t.replicated.fillna(False).astype(bool) & t.discovery.fillna(False).astype(bool) & (t.eta2 >= ETA)
 conf = fl[fl.confirmed.astype(bool)]
 def pick(sign):
     c = conf[conf.sign == sign].sort_values("eta2", ascending=False).head(12)
@@ -40,12 +40,19 @@ steps = []
 for k, lab, rule in keys:
     kk = [x for x in st.index if x.startswith(k.split(" (")[0].split(" >=")[0]) ]
     kk = k if k in st.index else (kk[0] if kk else None); steps.append(("{:,}".format(int(st[kk])) if kk else "NA", lab, rule))
+_disc = t.discovery.fillna(False).astype(bool); _d2 = _disc & (t.eta2 >= ETA); _n_test = int(t.meta_beta.notna().sum())
+_nconf = int(conf.shape[0]); _nrep = int((_d2 & t.rep).sum())
+steps = [("{:,}".format(int(st["autosomal repeats"]) if "autosomal repeats" in st.index else 8858), "autosomal repeats", "variable or outlier in Fig 1"),
+         ("{:,}".format(_n_test), "testable", "window with >= 3 CpGs; >= 1 testable ancestry"),
+         ("{:,}".format(int(_d2.sum())), "discovery", "methylation vs repeat length, permutation BH q < 0.05 and eta-squared >= %.2f" % ETA),
+         ("{:,}".format(_nrep), "replicated", "same direction in every testable ancestry; meta-analysis BH q < 0.05"),
+         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and FINEMAP PIP > 0.5")]
 LP.draw_flow(a, steps); let(a, "A", 0.0)
 # B meta volcano
 b = fig.add_subplot(r0[1]); gx = t.slope.clip(-LIM, LIM); y = t.meta_z.abs().clip(lower=0.1)
 b.scatter(gx[~t.rep], y[~t.rep], s=2, c="#BBBBBB", lw=0, rasterized=True); b.scatter(gx[t.rep], y[t.rep], s=2, c="#E69F00", lw=0, rasterized=True)
 b.set_yscale("log"); b.axhline(1.96, ls="--", c="k", lw=0.6); b.set_xlim(-LIM * 1.05, LIM * 1.05); b.set_xlabel("signed slope (methylation per SD of repeat length)", labelpad=2); b.set_ylabel("|z| (meta-analysis)", labelpad=2)
-b.set_title("{:,} assessable loci; {:,} replicate".format(int(t.meta_beta.notna().sum()), int(st["replicated"])), fontsize=7, pad=4); b.spines[["top", "right"]].set_visible(False); let(b, "B")
+b.set_title("{:,} testable loci; {:,} pass discovery and replication".format(int(t.meta_beta.notna().sum()), int(t.rep.sum())), fontsize=7, pad=4); b.spines[["top", "right"]].set_visible(False); let(b, "B")
 # C per-ancestry
 cg = GridSpecFromSubplotSpec(2, 3, subplot_spec=r0[2], wspace=0.5, hspace=0.75)
 for i, an in enumerate(ANC):
@@ -55,7 +62,7 @@ for i, an in enumerate(ANC):
     if i % 3 == 0: ax.set_ylabel("|z|", fontsize=6.5, labelpad=1)
     if i // 3 == 1 or i == 2: ax.set_xlabel("signed slope", fontsize=6, labelpad=1)
     if i == 0: let(ax, "C", -0.3)
-lg = fig.add_subplot(cg[1, 2]); lg.axis("off"); lg.scatter([], [], c="#E69F00", s=8, label="replicates"); lg.scatter([], [], c="#BBBBBB", s=8, label="does not"); lg.legend(frameon=False, loc="center", fontsize=6.5)
+lg = fig.add_subplot(cg[1, 2]); lg.axis("off"); lg.scatter([], [], c="#E69F00", s=8, label="replicated"); lg.scatter([], [], c="#BBBBBB", s=8, label="other"); lg.legend(frameon=False, loc="center", fontsize=6.5)
 # D, E per-ancestry examples
 for j, r in enumerate(exs):
     bi = int(r.bed_idx); Lx, wm = LP.load_example_data(OUT, "sum", bi, int(r.w_start), int(r.w_end)); mot = len(str(lt.loc[bi, "ReferenceMotif"])); gene = lt.loc[bi, "GencodeGeneName"]; gene = gene if isinstance(gene, str) else "intergenic"

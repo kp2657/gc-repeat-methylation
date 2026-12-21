@@ -12,8 +12,8 @@ O = os.environ.get("F3_OUT", os.path.expanduser("~/fig3_hap/full"))
 D = os.path.join(O, "dyn"); os.makedirs(D, exist_ok=True)
 DMIN, MINC, ALPHA, NCALL = 0.2, 8, 0.05, 3
 cl = pd.read_csv(O + "/common_cloud_INTERNAL.csv", usecols=["bed_idx", "len_bp", "cov", "nmod"])
-cd = pd.read_csv(O + "/cand_alleles_INTERNAL.csv", usecols=["bed_idx", "len_bp", "cov", "nmod", "L90", "gain", "loss"])
-cl = cl[cl["cov"] > 0]; cd = cd[cd["cov"] > 0]
+cd = pd.read_csv(O + "/cand_alleles_INTERNAL.csv", usecols=["person", "hp", "bed_idx", "len_bp", "cov", "nmod", "L90", "gain", "loss"])
+cl = cl[(cl["cov"] > 0) & (cl.len_bp > 0)]; cd = cd[(cd["cov"] > 0) & (cd.len_bp > 0)]
 
 
 def lg(nmod, cov):
@@ -47,7 +47,7 @@ def bh(p):
     q[o] = np.minimum.accumulate(r[::-1])[::-1]; return np.minimum(q, 1)
 
 
-rows, cal = [], []
+rows, cal, AL = [], [], []
 cg = dict(tuple(cl.groupby("bed_idx"))); kg = dict(tuple(cd.groupby("bed_idx")))
 rng = np.random.default_rng(7)
 for bi, c in cg.items():
@@ -59,6 +59,7 @@ for bi, c in cg.items():
         z, dl = stats(par, g.len_bp.values.astype(float), g.nmod.values.astype(float), g["cov"].values.astype(float), vmed)
         pg, pl = norm.sf(z), norm.cdf(z); qg, ql = bh(pg), bh(pl)
         cg_ = (qg < ALPHA) & (dl >= DMIN); cl_ = (ql < ALPHA) & (dl <= -DMIN)
+        AL.append(pd.DataFrame({"person": g.person.values, "bed_idx": bi, "hp": g.hp.values, "len_bp": g.len_bp.values, "dyn_gain": cg_, "dyn_loss": cl_}))
         rows.append((bi, len(c), len(g), int(cg_.sum()), int(cl_.sum()), int(g.gain.sum()), int(g.loss.sum())))
     fo = rng.permutation(len(c)) % 5; fg = fl = fog = fol = nn = 0
     for k in range(5):
@@ -73,7 +74,7 @@ for bi, c in cg.items():
 R = pd.DataFrame(rows, columns=["bed_idx", "n_common", "n_cand", "dyn_n_gain", "dyn_n_loss", "frozen_n_gain", "frozen_n_loss"])
 R["dyn_call_gain"] = R.dyn_n_gain >= NCALL; R["dyn_call_loss"] = R.dyn_n_loss >= NCALL
 R["frozen_call_gain"] = R.frozen_n_gain >= NCALL; R["frozen_call_loss"] = R.frozen_n_loss >= NCALL
-R.to_csv(D + "/calls_dyn.csv", index=False)
+R.to_csv(D + "/calls_dyn.csv", index=False); pd.concat(AL).to_csv(D + "/dyn_alleles_INTERNAL.csv", index=False)
 C = pd.DataFrame(cal, columns=["bed_idx", "n_heldout", "dyn_fpr_gain", "dyn_fpr_loss", "frozen_fpr_gain", "frozen_fpr_loss"]); C.to_csv(D + "/calibration_by_locus.csv", index=False)
 print("loci assessed", len(R))
 for d in ("gain", "loss"):

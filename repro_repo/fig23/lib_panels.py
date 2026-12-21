@@ -30,7 +30,7 @@ def draw_enrichment(axb, axf, df, labels, colors, fs=7):
     axb.set_yticks(y); axb.set_yticklabels(labels, fontsize=fs); axb.set_xlabel("% of loci", fontsize=8, labelpad=2); axb.tick_params(labelsize=fs, length=2); axb.spines[["top", "right"]].set_visible(False)
     axf.errorbar(df.OR.values, y, xerr=[df.OR.values - df.lo.values, df.hi.values - df.OR.values], fmt="none", ecolor="#444444", elinewidth=0.8)
     axf.scatter(df.OR.values, y, s=np.where(df.q.values < 0.05, 22, 10), c=np.where(df.q.values < 0.05, colors, "white"), edgecolor="#444444", zorder=3, linewidth=0.7)
-    axf.axvline(1, color="#444444", lw=0.6, ls="--"); axf.set_xscale("log"); axf.set_yticks(y)
+    axf.axvline(1, color="#444444", lw=0.6, ls="--"); axf.set_xscale("log"); axf.set_yticks(y); axf.xaxis.set_major_locator(__import__("matplotlib.ticker", fromlist=["x"]).LogLocator(base=10, numticks=4)); axf.xaxis.set_minor_formatter(__import__("matplotlib.ticker", fromlist=["x"]).NullFormatter()); axf.xaxis.set_major_formatter(__import__("matplotlib.ticker", fromlist=["x"]).FuncFormatter(lambda v, p: ("%g" % v)))
     for yy, q in zip(y, df.q.values):
         if q < 0.05: axf.text(1.02, yy, "*", transform=axf.get_yaxis_transform(), fontsize=8, va="center")
     axf.set_xlabel("odds ratio (95% CI)", fontsize=8, labelpad=2); axf.tick_params(labelsize=fs, length=2, labelleft=False); axf.spines[["top", "right"]].set_visible(False); axb.set_ylim(-0.7, n - 0.3); axf.set_ylim(-0.7, n - 0.3)
