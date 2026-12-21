@@ -86,7 +86,7 @@ for j, (bi, nm, d) in enumerate(ex):
     h.set_xlabel("%d CpGs plotted; %d in window" % (nC, len(wk)), labelpad=1, fontsize=6.5)
     s_ = fig.add_subplot(r1g[3, j]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
     if len(cl) > 3000: cl = cl.sample(3000, random_state=1)
-    s_.scatter(cl.len_bp / mot, cl.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(ot.len_bp / mot, ot.m, s=7, c=col, alpha=.4, lw=0); s_.scatter(cl_c.len_bp / mot, cl_c.m, s=11, c=col, alpha=1, lw=.4, edgecolors="k")
+    s_.scatter(cl.len_bp / mot, cl.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(ot.len_bp / mot, ot.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(cl_c.len_bp / mot, cl_c.m, s=11, c=col, alpha=1, lw=.4, edgecolors="k")
     s_.axhspan(p5, p95, color="#bbbbbb", alpha=.25, lw=0); s_.axhline(th, color="k", lw=.5, ls="--"); s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
     s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
