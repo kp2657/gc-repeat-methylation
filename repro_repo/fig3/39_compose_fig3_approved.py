@@ -19,7 +19,7 @@ f2 = pd.read_csv(F + "fig_sum_final/final_loci.csv"); c2 = set(f2.loc[f2.confirm
 conf = {d: fin[d][fin[d].confirmed.astype(bool)] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return "<=20" if n <= 20 else "{:,}".format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
-fig = plt.figure(figsize=(8.6, 14.2)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 1.3], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
+fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
 a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
 rules = ["", "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.5 as well"]
@@ -81,6 +81,10 @@ for j, (bi, nm, d) in enumerate(ex):
     if j == 0: a0.set_ylabel("mean methylation"); let(a0, "D", -0.3)
     for nmr, Mm, ids, gi in (("reference\nalleles", Mr, ri, 1), ("outlier\nalleles", Mt, ti, 2)):
         h = fig.add_subplot(r1g[gi, j]); h.imshow(fillg(Mm[ids]), aspect="auto", cmap="YlOrBr", vmin=0, vmax=1, interpolation="nearest"); h.set_xticks([]); h.set_yticks([]); h.axvline(rep - .5, color="k", ls=":", lw=.6)
+        if gi == 1:
+            runs_ = np.split(np.array(wk), np.where(np.diff(wk) > 1)[0] + 1) if len(wk) else []
+            for r_ in runs_: h.plot([r_[0] - .5, r_[-1] + .5], [-1.6, -1.6], color=col, lw=3, solid_capstyle="butt", clip_on=False)
+            if j == 0: h.text(-0.04, -1.6, "calling window", transform=h.get_yaxis_transform(), ha="right", va="center", fontsize=6, color=col, clip_on=False)
         for s_ in h.spines.values(): s_.set_visible(False)
         if j == 0: h.set_ylabel(nmr, labelpad=1, fontsize=7)
     h.set_xlabel("%d CpGs plotted; %d in window" % (nC, len(wk)), labelpad=1, fontsize=6.5)
@@ -90,12 +94,16 @@ for j, (bi, nm, d) in enumerate(ex):
     s_.axhspan(p5, p95, color="#bbbbbb", alpha=.25, lw=0); s_.axhline(th, color="k", lw=.5, ls="--"); s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
     s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
-r2g = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[2], wspace=0.22)
-ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
-lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
-em = en[en.group.isin(["Motif size"]) | ((en.group == "Motif") & (en.feature != "contains CpG"))].reset_index(drop=True); lab_m = [("motif " + f_) if g_ == "Motif size" else f_ for g_, f_ in zip(em.group, em.feature)]
-for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "E", "F"), (em, lab_m, "Repeat motif", "G", "H")]):
-    sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
-    LP.draw_enrichment(axb, axf, df_, lb, np.array([K["blue"]] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, l1, -0.02); let(axf, l2, -0.05)
+rr = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[2], hspace=0.28)
+for ri, (dd, letters) in enumerate((("gain", "EFGH"), ("loss", "IJKL"))):
+    en = pd.read_csv(F + "feat_f3_%s/enrichment_INTERNAL.csv" % dd)
+    r2g = GridSpecFromSubplotSpec(1, 2, subplot_spec=rr[ri], wspace=0.22)
+    ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
+    lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
+    em = en[en.group.isin(["Motif size"]) | ((en.group == "Motif") & (en.feature != "contains CpG"))].reset_index(drop=True); lab_m = [("motif " + f_) if g_ == "Motif size" else f_ for g_, f_ in zip(em.group, em.feature)]
+    cc_ = GN if dd == "gain" else LS
+    for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
+        sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
+        LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
 fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and FINEMAP PIP > 0.5. Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
 os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_INTERNAL.pdf"); print("saved", ex)
