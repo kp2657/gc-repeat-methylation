@@ -22,5 +22,5 @@ def main(expo, gain, outlier_only, eta, start="prep"):
         if s == "funnel": run("15_figure.py", F23_EXPO=expo, F23_ETA=str(eta))
         if s == "funnel" and expo == "sum":
             run("16_features.py", F23_FINAL=OUT + "fig_sum_final/final_loci.csv", F23_TABLE=OUT + "fig2_sum/locus_table.csv", F23_FEAT=OUT + "feat_sum/")
-            run("17_compose_fig2.py", F23_ETA=str(eta))  # composed Fig 2 (fig_sum_final/fig2_composed.png)
+            run("18_compose_fig2.py", F23_ETA=str(eta))  # composed Fig 2 (fig_sum_final/fig2_composed.png)
     print("FIG DONE", expo, flush=True)

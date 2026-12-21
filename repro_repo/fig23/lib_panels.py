@@ -31,3 +31,16 @@ def draw_enrichment(axb, axf, df, labels, colors, fs=7):
     for yy, q in zip(y, df.q.values):
         if q < 0.05: axf.text(1.02, yy, "*", transform=axf.get_yaxis_transform(), fontsize=8, va="center")
     axf.set_xlabel("odds ratio (95% CI)", fontsize=8, labelpad=2); axf.tick_params(labelsize=fs, length=2, labelleft=False); axf.spines[["top", "right"]].set_visible(False); axb.set_ylim(-0.7, n - 0.3); axf.set_ylim(-0.7, n - 0.3)
+
+def draw_flow(ax, steps, last_color="#CFE3F3", fs=6):
+    """flowchart funnel like the locked Fig 2: boxes with count + label, arrows, rule text beside each arrow. steps = [(count, label, rule_text_for_arrow_into_this_box)]"""
+    import textwrap
+    from matplotlib.patches import FancyBboxPatch
+    ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off"); n = len(steps); pitch = 100.0 / n; bh = pitch * 0.55
+    for i, (cnt, lab, rule) in enumerate(steps):
+        top = 100 - i * pitch - 1; yc = top - bh / 2
+        ax.add_patch(FancyBboxPatch((3, top - bh), 38, bh, boxstyle="round,pad=0.2,rounding_size=1.2", fc=last_color if i == n - 1 else "#F2F2F2", ec="#555555", lw=0.7))
+        ax.text(22, yc + bh * 0.16, cnt, ha="center", va="center", fontsize=fs + 1.5, fontweight="bold"); ax.text(22, yc - bh * 0.22, lab, ha="center", va="center", fontsize=fs)
+        if i > 0:
+            ax.annotate("", xy=(22, top + 0.3), xytext=(22, top + pitch - bh - 0.3), arrowprops=dict(arrowstyle="->", lw=0.7, color="#555555"))
+            if rule: ax.text(46, top + (pitch - bh) / 2, textwrap.fill(rule, 38), ha="left", va="center", fontsize=fs - 0.5)

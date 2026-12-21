@@ -1,0 +1,80 @@
+"""18_compose_fig2.py: composed Fig 2 in the approved (locked 564) layout. Env: F23_OUT, F23_ETA (0.05), F23_FIG1_OUT.
+A flowchart funnel | B meta-analysis volcano | C per-ancestry volcanoes | D, E two example loci per ancestry (levels with > 20 persons) | F, G genomic-element bars + odds ratios | H, I motif bars + odds ratios.
+Slope axes: methylation change per SD of repeat length (exposure SD from len_sum.npy). Examples: largest eta2 among Confirmed (one length-up, one length-down) with >= 5 levels."""
+import os, sys, json, numpy as np, pandas as pd, matplotlib
+matplotlib.use("Agg"); import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, HERE + "/../config")
+import lib_panels as LP
+from config_inputs import W
+OUT = os.environ["F23_OUT"]; ETA = float(os.environ.get("F23_ETA", "0.05")); F1 = os.environ.get("F23_FIG1_OUT", os.path.expanduser("~/fig1_run/out/fig1/"))
+OD = OUT + "fig_sum_final/"; EX = OUT + "examples_sum/"; os.makedirs(EX, exist_ok=True); K = LP.OKI
+plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42, "font.family": "DejaVu Sans"})
+ANC = ["afr", "eur", "amr", "eas", "sas"]; ACOL = {"afr": "#0072B2", "eur": "#009E73", "amr": "#CC79A7", "eas": "#56B4E9", "sas": "#555555"}
+st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OD + "final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum/locus_table.csv"); en = pd.read_csv(OUT + "feat_sum/enrichment_INTERNAL.csv")
+lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}); cat = pd.read_csv(F1 + "locus_catalog_features.csv")
+lt = lt.merge(cat[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
+mp = pd.read_csv(OUT + "locus_packed_map.csv"); rowof = dict(zip(mp.bed_idx.values, range(len(mp)))); Lm = np.load(OUT + "len_sum.npy", mmap_mode="r")
+t = T[T.status == "ok"].copy(); rows = np.array([rowof[b] for b in t.bed_idx.astype(int)]); order = np.argsort(rows); sd = np.empty(len(t)); sd[order] = np.nanstd(np.asarray(Lm[rows[order]], dtype=np.float32), axis=1)
+t["sd"] = sd; t = t[t.sd > 0].copy(); t["slope"] = t.meta_beta * t.sd; LIM = float(np.nanpercentile(t.slope.abs(), 99.5)); t["rep"] = t.replicated.fillna(False).astype(bool)
+conf = fl[fl.confirmed.astype(bool)]
+def pick(sign):
+    c = conf[conf.sign == sign].sort_values("eta2", ascending=False).head(12)
+    for _, r in c.iterrows():
+        fn = EX + "%d.csv" % r.bed_idx
+        if os.path.exists(fn): g = pd.read_csv(fn)
+        else:
+            Lx, wm = LP.load_example_data(OUT, "sum", int(r.bed_idx), int(r.w_start), int(r.w_end)); mot = len(str(lt.loc[int(r.bed_idx), "ReferenceMotif"])); g = LP.level_means(np.round(Lx / mot), wm); g.to_csv(fn, index=False)
+        if len(g) >= 5: return r
+    return r
+exs = [pick(1.0), pick(-1.0)]
+pers = pd.read_csv(OUT + "persons_analysis.csv"); anc = pers.anc.astype(str).str.lower().values
+fig = plt.figure(figsize=(8.6, 11.2)); gs = GridSpec(4, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
+r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.25, 1, 1.15], wspace=0.28)
+def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
+# A flowchart
+a = fig.add_subplot(r0[0]); keys = [("universe loci", "autosomal repeats", "variable or outlier in Fig 1 (autosomes)"), ("assessable (window + >=1 testable ancestry)", "assessable", "shared window rule (>= 3 CpGs, gaps > 200 bp break); >= 1 testable ancestry"),
+    ("discovery BH q<0.05", "discovery", "length-methylation scan, permutation p, BH q < 0.05"), ("replicated", "replicated", "same sign in every testable ancestry; inverse-variance meta BH q < 0.05"),
+    ("eta2 >= %.3f" % ETA, "eta2 >= %.2f" % ETA, "eta-squared >= %.2f (permutation)" % ETA), ("Detected (SuSiE PIP>0.95)", "Detected", "SuSiE repeat PIP > 0.95 (+-250 kb, MAF >= 1%, L = 5)"), ("Confirmed (+FINEMAP PIP>0.5)", "Confirmed", "FINEMAP repeat PIP > 0.5 as well")]
+steps = []
+for k, lab, rule in keys:
+    kk = [x for x in st.index if x.startswith(k.split(" (")[0].split(" >=")[0]) ]
+    kk = k if k in st.index else (kk[0] if kk else None); steps.append(("{:,}".format(int(st[kk])) if kk else "NA", lab, rule))
+LP.draw_flow(a, steps); let(a, "A", 0.0)
+# B meta volcano
+b = fig.add_subplot(r0[1]); gx = t.slope.clip(-LIM, LIM); y = t.meta_z.abs().clip(lower=0.1)
+b.scatter(gx[~t.rep], y[~t.rep], s=2, c="#BBBBBB", lw=0, rasterized=True); b.scatter(gx[t.rep], y[t.rep], s=2, c="#E69F00", lw=0, rasterized=True)
+b.set_yscale("log"); b.axhline(1.96, ls="--", c="k", lw=0.6); b.set_xlim(-LIM * 1.05, LIM * 1.05); b.set_xlabel("signed slope (methylation per SD of repeat length)", labelpad=2); b.set_ylabel("|z| (meta-analysis)", labelpad=2)
+b.set_title("{:,} of {:,} testable loci replicate".format(int(st["replicated"]), int(st["discovery BH q<0.05"])), fontsize=7, pad=4); b.spines[["top", "right"]].set_visible(False); let(b, "B")
+# C per-ancestry
+cg = GridSpecFromSubplotSpec(2, 3, subplot_spec=r0[2], wspace=0.5, hspace=0.75)
+for i, an in enumerate(ANC):
+    ax = fig.add_subplot(cg[i // 3, i % 3]); q = t[t["beta_" + an].notna() & (t["se_" + an] > 0)]; z = (q["beta_" + an] / q["se_" + an]).abs().clip(lower=0.1); xs = (q["beta_" + an] * q.sd).clip(-LIM, LIM)
+    ax.scatter(xs[~q.rep], z[~q.rep], s=1, c="#BBBBBB", lw=0, rasterized=True); ax.scatter(xs[q.rep], z[q.rep], s=1, c="#E69F00", lw=0, rasterized=True); ax.set_yscale("log"); ax.axhline(1.96, ls="--", c="k", lw=0.5); ax.set_xlim(-LIM * 1.05, LIM * 1.05)
+    ax.set_title("%s (%s loci)" % (an.upper(), "{:,}".format(len(q))), fontsize=6.5, pad=2); ax.tick_params(length=2, labelsize=5.5); ax.spines[["top", "right"]].set_visible(False)
+    if i % 3 == 0: ax.set_ylabel("|z|", fontsize=6.5, labelpad=1)
+    if i // 3 == 1 or i == 2: ax.set_xlabel("signed slope", fontsize=6, labelpad=1)
+    if i == 0: let(ax, "C", -0.3)
+lg = fig.add_subplot(cg[1, 2]); lg.axis("off"); lg.scatter([], [], c="#E69F00", s=8, label="replicates"); lg.scatter([], [], c="#BBBBBB", s=8, label="does not"); lg.legend(frameon=False, loc="center", fontsize=6.5)
+# D, E per-ancestry examples
+for j, r in enumerate(exs):
+    bi = int(r.bed_idx); Lx, wm = LP.load_example_data(OUT, "sum", bi, int(r.w_start), int(r.w_end)); mot = len(str(lt.loc[bi, "ReferenceMotif"])); gene = lt.loc[bi, "GencodeGeneName"]; gene = gene if isinstance(gene, str) else "intergenic"
+    sg = GridSpecFromSubplotSpec(1, 5, subplot_spec=gs[1 + j], wspace=0.42); first = None
+    for i, an in enumerate(ANC):
+        ax = fig.add_subplot(sg[i], sharey=first); first = first or ax; sel = anc == an; n = int(np.isfinite(wm[sel] * Lx[sel]).sum())
+        if n > 20:
+            g = LP.level_means(np.round(Lx[sel] / mot), wm[sel]); ax.errorbar(g.x, g["mean"], yerr=1.96 * g.se, fmt="o", ms=3, color=ACOL[an], elinewidth=0.8, capsize=0)
+        ax.set_title("%s (n = %s)" % (an.upper(), "{:,}".format(n) if n > 20 else "<=20"), fontsize=6.5, pad=2); ax.tick_params(length=2, labelsize=6); ax.spines[["top", "right"]].set_visible(False); ax.set_xlabel("repeat units (total)", fontsize=6.5, labelpad=1)
+        if i == 0: ax.set_ylabel("window methylation", fontsize=7, labelpad=1); ax.text(0, 1.28, "%s (%s) %s:%s  %s, eta2 %.2f" % (gene, lt.loc[bi, "ReferenceMotif"], r.chrom, "{:,}".format(int(r.start)), "length-up" if r.sign > 0 else "length-down", r.eta2), transform=ax.transAxes, fontsize=7, fontweight="bold"); let(ax, "DE"[j], -0.35)
+# F-I enrichment
+r3 = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[3], wspace=0.22)
+ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
+lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
+em = en[en.group.isin(["Motif size"]) | ((en.group == "Motif") & (en.feature != "contains CpG"))].reset_index(drop=True); lab_m = [("motif " + f_) if g_ == "Motif size" else f_ for g_, f_ in zip(em.group, em.feature)]
+for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "F", "G"), (em, lab_m, "Repeat motif", "H", "I")]):
+    sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r3[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
+    LP.draw_enrichment(axb, axf, df_, lb, np.array([K["blue"]] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, l1, -0.02); let(axf, l2, -0.05)
+from matplotlib.lines import Line2D; from matplotlib.patches import Patch
+fig.legend(handles=[Patch(fc="#999999", label="other tested loci"), Patch(fc=K["blue"], label="Confirmed (%s)" % "{:,}".format(len(conf))), Line2D([], [], marker="o", color="#444444", mfc=K["blue"], ls="", label="Confirmed vs other tested"), Line2D([], [], marker="o", color="#444444", mfc="white", ls="", label="open: BH q >= 0.05")], loc="lower center", ncol=4, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.012))
+fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and FINEMAP PIP > 0.5. Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
+fig.savefig(OD + "fig2_composed.png", dpi=300); fig.savefig(OD + "fig2_composed.pdf"); print("saved", [int(e.bed_idx) for e in exs])
