@@ -1,6 +1,7 @@
 """18_compose_fig2.py: composed Fig 2 in the approved (locked 564) layout. Env: F23_OUT, F23_ETA (0.05), F23_FIG1_OUT.
 A flowchart funnel | B meta-analysis volcano | C per-ancestry volcanoes | D, E two example loci per ancestry (levels with > 20 persons) | F, G genomic-element bars + odds ratios | H, I motif bars + odds ratios.
 Slope axes: methylation change per SD of repeat length (exposure SD from len_sum.npy). Examples: largest eta2 among Confirmed (one length-up, one length-down) with >= 5 levels."""
+import matplotlib.ticker
 import os, sys, json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
@@ -11,7 +12,7 @@ OUT = os.environ["F23_OUT"]; ETA = float(os.environ.get("F23_ETA", "0.05")); F1 
 OD = OUT + "fig_sum_final/"; EX = OUT + "examples_sum/"; os.makedirs(EX, exist_ok=True); K = LP.OKI
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42})
 ANC = ["afr", "eur", "amr", "eas", "sas"]; ACOL = {"afr": "#0072B2", "eur": "#009E73", "amr": "#CC79A7", "eas": "#56B4E9", "sas": "#555555"}
-st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OD + "final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum/locus_table.csv"); en = pd.read_csv(OUT + "feat_sum/enrichment_INTERNAL.csv")
+st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OUT + "fig_sum_final_fm95/final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum/locus_table.csv"); en = pd.read_csv(OUT + "feat_sum_fm95/enrichment_INTERNAL.csv")
 lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}); cat = pd.read_csv(F1 + "locus_catalog_features.csv")
 lt = lt.merge(cat[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
 mp = pd.read_csv(OUT + "locus_packed_map.csv"); rowof = dict(zip(mp.bed_idx.values, range(len(mp)))); Lm = np.load(OUT + "len_sum.npy", mmap_mode="r")
@@ -29,7 +30,7 @@ def pick(sign):
     return r
 exs = [conf[conf.bed_idx.astype(int) == 40052].iloc[0], pick(-1.0)]  # chr8:688,271 CCCCG (non-linear, locked example) and chr16 example
 pers = pd.read_csv(OUT + "persons_analysis.csv"); anc = pers.anc.astype(str).str.lower().values
-fig = plt.figure(figsize=(8.6, 11.2)); gs = GridSpec(4, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
+fig = plt.figure(figsize=(8.6, 13.4)); gs = GridSpec(5, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3, 0.9], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.5, 1, 1.15], wspace=0.34)
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 # A flowchart
@@ -46,7 +47,7 @@ steps = [("{:,}".format(int(st["autosomal repeats"]) if "autosomal repeats" in s
          ("{:,}".format(_n_test), "testable", "window with >= 3 CpGs; >= 1 testable ancestry"),
          ("{:,}".format(int(_d2.sum())), "discovery", "methylation vs repeat length, permutation BH q < 0.05 and eta-squared >= %.2f" % ETA),
          ("{:,}".format(_nrep), "replicated", "same direction in every testable ancestry; meta-analysis BH q < 0.05"),
-         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and FINEMAP PIP > 0.5")]
+         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and FINEMAP PIP > 0.95")]
 LP.draw_flow(a, steps); let(a, "A", 0.0)
 # B meta volcano
 b = fig.add_subplot(r0[1]); gx = t.slope.clip(-LIM, LIM); y = t.meta_z.abs().clip(lower=0.1)
@@ -68,7 +69,7 @@ for j, r in enumerate(exs):
     bi = int(r.bed_idx); Lx, wm = LP.load_example_data(OUT, "sum", bi, int(r.w_start), int(r.w_end)); mot = len(str(lt.loc[bi, "ReferenceMotif"])); gene = lt.loc[bi, "GencodeGeneName"]; gene = gene if isinstance(gene, str) else "intergenic"
     sg = GridSpecFromSubplotSpec(1, 5, subplot_spec=gs[1 + j], wspace=0.42); first = None
     for i, an in enumerate(ANC):
-        ax = fig.add_subplot(sg[i], sharey=first); first = first or ax; sel = anc == an; n = int(np.isfinite(wm[sel] * Lx[sel]).sum())
+        ax = fig.add_subplot(sg[i], sharey=first, sharex=first); first = first or ax; sel = anc == an; n = int(np.isfinite(wm[sel] * Lx[sel]).sum())
         if n > 20:
             g = LP.level_means(np.round(Lx[sel] / mot), wm[sel]); ax.errorbar(g.x, g["mean"], yerr=1.96 * g.se, fmt="o", ms=3, color=ACOL[an], elinewidth=0.8, capsize=0)
         ax.set_title("%s (n = %s)" % (an.upper(), "{:,}".format(n) if n > 20 else "<=20"), fontsize=6.5, pad=2); ax.tick_params(length=2, labelsize=6); ax.spines[["top", "right"]].set_visible(False); ax.set_xlabel("repeat units (total)", fontsize=6.5, labelpad=1)
@@ -84,5 +85,25 @@ for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "F", 
     LP.draw_enrichment(axb, axf, df_, lb, np.array([K["blue"]] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, l1, -0.02); let(axf, l2, -0.05)
 from matplotlib.lines import Line2D; from matplotlib.patches import Patch
 fig.legend(handles=[Patch(fc="#999999", label="other tested loci"), Patch(fc=K["blue"], label="Confirmed (%s)" % "{:,}".format(len(conf))), Line2D([], [], marker="o", color="#444444", mfc=K["blue"], ls="", label="Confirmed vs other tested"), Line2D([], [], marker="o", color="#444444", mfc="white", ls="", label="open: BH q >= 0.05")], loc="lower center", ncol=4, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.012))
-fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and FINEMAP PIP > 0.5. Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
+fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
+
+# L: multivariable model (stage 19): adjusted effects and group attribution
+rL = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[4], width_ratios=[1.5, 1], wspace=0.95)
+_mv = OUT + "multivar/"; _o = pd.read_csv(_mv + "adjusted_or.csv"); _a = pd.read_csv(_mv + "attribution.csv")
+_k = np.log(_o.OR_per_sd) / np.log(_o.OR_per_unit.where(np.abs(np.log(_o.OR_per_unit)) > 1e-9, np.nan)); _k = _k.fillna(1.0)
+_lo = _o.lo ** _k; _hi = _o.hi ** _k; _y = np.arange(len(_o))[::-1]
+_nm = {"element: 5' UTR": "5' UTR", "element: 3' UTR": "3' UTR", "element: CDS": "CDS", "element: exon": "exon", "element: promoter": "promoter", "element: intergenic": "intergenic", "CGI overlap": "CGI overlap", "CGI within 1 kb (not overlapping)": "CGI within 1 kb", "TSS within 1 kb": "TSS within 1 kb", "motif length (log2 bp)": "motif length (log2)", "motif has CpG": "motif has CpG", "CpGs per repeat unit": "CpGs per unit", "log SD of repeat length": "SD of repeat length", "log window CpGs": "CpGs in window"}
+_c = ["#0072B2" if (" " in n and n.startswith("element")) or n.startswith(("CGI", "TSS")) else ("#D55E00" if n.startswith(("motif", "CpGs per")) else "#555555") for n in _o.feature]
+aL = fig.add_subplot(rL[0]); aL.axvline(1, color="k", lw=0.5, ls=":")
+for yy, a_, b_, c_, col in zip(_y, _lo, _hi, _o.OR_per_sd, _c): aL.plot([a_, b_], [yy, yy], color=col, lw=1.2); aL.plot([c_], [yy], "o", color=col, ms=3.5)
+aL.set_yticks(_y); aL.set_yticklabels([_nm.get(n, n) for n in _o.feature], fontsize=6.5); aL.set_xscale("log"); aL.set_xticks([0.5, 1, 2]); aL.set_xticklabels(["0.5", "1", "2"]); aL.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); aL.set_xlabel("adjusted odds ratio per SD (95% CI)")
+aL.spines[["top", "right"]].set_visible(False); aL.set_title("Confirmed vs other, all groups adjusted", fontsize=7, loc="left"); fig.text(0.03, aL.get_position().y1 + 0.012, "L", fontsize=10, fontweight="bold")
+bL = fig.add_subplot(rL[1]); _auc = dict(zip(_a.model, _a.cv_auc)); _b0 = _auc["detectability only"]; _f0 = _auc["full model"]
+_g = ["genomic element", "motif length", "motif CpG content", "motif identity"]; _yy = np.arange(len(_g))[::-1]
+bL.barh(_yy + 0.18, [_auc["add-one: " + g] - _b0 for g in _g], height=0.34, color="#009E73", label="added alone")
+bL.barh(_yy - 0.18, [_f0 - _auc["drop-one: " + g] for g in _g], height=0.34, color="#E69F00", label="lost if dropped")
+bL.set_yticks(_yy); bL.set_yticklabels(["genomic\nelement", "motif\nlength", "motif CpG\ncontent", "motif\nidentity"], fontsize=6.5); bL.axvline(0, color="k", lw=0.5)
+bL.set_xlabel("change in cross-validated AUC"); bL.legend(frameon=False, fontsize=6.5, loc="center right"); bL.spines[["top", "right"]].set_visible(False)
+bL.set_title("baseline %.2f, full %.2f" % (_b0, _f0), fontsize=7, loc="left")
+
 fig.savefig(OD + "fig2_composed.png", dpi=300); fig.savefig(OD + "fig2_composed.pdf"); print("saved", [int(e.bed_idx) for e in exs])
