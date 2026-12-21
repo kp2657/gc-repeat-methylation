@@ -103,7 +103,7 @@ _g = ["motif length", "motif identity"]; _yy = np.arange(len(_g))[::-1]
 bL.barh(_yy + 0.18, [_auc["add-one: " + g] - _b0 for g in _g], height=0.34, color="#009E73", label="added alone")
 bL.barh(_yy - 0.18, [_f0 - _auc["drop-one: " + g] for g in _g], height=0.34, color="#E69F00", label="lost if dropped")
 bL.set_yticks(_yy); bL.set_yticklabels(["motif\nlength", "motif\nidentity"], fontsize=6.5); bL.axvline(0, color="k", lw=0.5)
-bL.set_xlabel("change in cross-validated AUC"); bL.legend(frameon=False, fontsize=6.5, loc="center right"); bL.spines[["top", "right"]].set_visible(False)
+bL.set_xlabel("change in cross-validated AUC"); bL.legend(frameon=False, fontsize=6.5, loc="upper right"); bL.spines[["top", "right"]].set_visible(False)
 bL.set_title("baseline %.2f, full %.2f" % (_b0, _f0), fontsize=7, loc="left")
 
 fig.savefig(OD + "fig2_composed.png", dpi=300); fig.savefig(OD + "fig2_composed.pdf"); print("saved", [int(e.bed_idx) for e in exs])
