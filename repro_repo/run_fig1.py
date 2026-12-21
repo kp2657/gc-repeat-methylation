@@ -12,7 +12,7 @@ if _LOC:
     A0=_LOC; GBED=_os.path.join(_LOC,"gc_rich_mappable_loci.bed"); print("using local copy of universe inputs:",A0,flush=True)
 LT=_os.path.join(A0,"locus_table_ml2.tsv")  # locus table (motif etc.) of the current universe
 for k,v in INPUTS.items():
-    if not os.path.exists(v["path"]): sys.exit("MISSING input "+k+": "+v["path"])
+    if not (os.path.exists(v["path"]) or __import__("glob").glob(v["path"])): sys.exit("MISSING input "+k+": "+v["path"])
 check_inputs()
 DRY="--dry" in sys.argv
 os.makedirs(RUN,exist_ok=True)

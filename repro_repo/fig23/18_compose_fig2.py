@@ -9,7 +9,7 @@ import lib_panels as LP
 from config_inputs import W
 OUT = os.environ["F23_OUT"]; ETA = float(os.environ.get("F23_ETA", "0.05")); F1 = os.environ.get("F23_FIG1_OUT", os.path.expanduser("~/fig1_run/out/fig1/"))
 OD = OUT + "fig_sum_final/"; EX = OUT + "examples_sum/"; os.makedirs(EX, exist_ok=True); K = LP.OKI
-plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42, "font.family": "DejaVu Sans"})
+plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42})
 ANC = ["afr", "eur", "amr", "eas", "sas"]; ACOL = {"afr": "#0072B2", "eur": "#009E73", "amr": "#CC79A7", "eas": "#56B4E9", "sas": "#555555"}
 st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OD + "final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum/locus_table.csv"); en = pd.read_csv(OUT + "feat_sum/enrichment_INTERNAL.csv")
 lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}); cat = pd.read_csv(F1 + "locus_catalog_features.csv")
@@ -30,7 +30,7 @@ def pick(sign):
 exs = [pick(1.0), pick(-1.0)]
 pers = pd.read_csv(OUT + "persons_analysis.csv"); anc = pers.anc.astype(str).str.lower().values
 fig = plt.figure(figsize=(8.6, 11.2)); gs = GridSpec(4, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
-r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.25, 1, 1.15], wspace=0.28)
+r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.5, 1, 1.15], wspace=0.34)
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 # A flowchart
 a = fig.add_subplot(r0[0]); keys = [("universe loci", "autosomal repeats", "variable or outlier in Fig 1 (autosomes)"), ("assessable (window + >=1 testable ancestry)", "assessable", "shared window rule (>= 3 CpGs, gaps > 200 bp break); >= 1 testable ancestry"),
@@ -65,14 +65,15 @@ for j, r in enumerate(exs):
         if n > 20:
             g = LP.level_means(np.round(Lx[sel] / mot), wm[sel]); ax.errorbar(g.x, g["mean"], yerr=1.96 * g.se, fmt="o", ms=3, color=ACOL[an], elinewidth=0.8, capsize=0)
         ax.set_title("%s (n = %s)" % (an.upper(), "{:,}".format(n) if n > 20 else "<=20"), fontsize=6.5, pad=2); ax.tick_params(length=2, labelsize=6); ax.spines[["top", "right"]].set_visible(False); ax.set_xlabel("repeat units (total)", fontsize=6.5, labelpad=1)
-        if i == 0: ax.set_ylabel("window methylation", fontsize=7, labelpad=1); ax.text(0, 1.28, "%s (%s) %s:%s  %s, eta2 %.2f" % (gene, lt.loc[bi, "ReferenceMotif"], r.chrom, "{:,}".format(int(r.start)), "length-up" if r.sign > 0 else "length-down", r.eta2), transform=ax.transAxes, fontsize=7, fontweight="bold"); let(ax, "DE"[j], -0.35)
-# F-I enrichment
-r3 = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[3], wspace=0.22)
+        if i == 0: ax.set_ylabel("window methylation", fontsize=7, labelpad=1); ax.text(0, 1.28, "%s:%s %s repeat" % (r.chrom, "{:,}".format(int(r.start)), lt.loc[bi, "ReferenceMotif"]), transform=ax.transAxes, fontsize=7, fontweight="bold"); let(ax, "DE"[j], -0.35)
+# F-K enrichment: genomic element | motif length | motif sequence
+r3 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[3], wspace=0.34)
 ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
 lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
-em = en[en.group.isin(["Motif size"]) | ((en.group == "Motif") & (en.feature != "contains CpG"))].reset_index(drop=True); lab_m = [("motif " + f_) if g_ == "Motif size" else f_ for g_, f_ in zip(em.group, em.feature)]
-for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "F", "G"), (em, lab_m, "Repeat motif", "H", "I")]):
-    sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r3[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
+el = en[en.group == "Motif size"].reset_index(drop=True); lab_l = [f_ + " bp" if str(f_).isdigit() else str(f_) for f_ in el.feature]
+em = en[(en.group == "Motif") & (en.feature != "contains CpG")].reset_index(drop=True); lab_m = list(em.feature)
+for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "F", "G"), (el, lab_l, "Repeat motif length", "H", "I"), (em, lab_m, "Repeat motif", "J", "K")]):
+    sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r3[j], width_ratios=[1.1, 1], wspace=0.1); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
     LP.draw_enrichment(axb, axf, df_, lb, np.array([K["blue"]] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, l1, -0.02); let(axf, l2, -0.05)
 from matplotlib.lines import Line2D; from matplotlib.patches import Patch
 fig.legend(handles=[Patch(fc="#999999", label="other tested loci"), Patch(fc=K["blue"], label="Confirmed (%s)" % "{:,}".format(len(conf))), Line2D([], [], marker="o", color="#444444", mfc=K["blue"], ls="", label="Confirmed vs other tested"), Line2D([], [], marker="o", color="#444444", mfc="white", ls="", label="open: BH q >= 0.05")], loc="lower center", ncol=4, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.012))

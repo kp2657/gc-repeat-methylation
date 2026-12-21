@@ -1,3 +1,6 @@
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)) + "/../stages")
+import fontguard  # Nimbus Sans, same as the approved figures
 """lib_panels.py: shared panel helpers for the composed Fig 2 / Fig 3 (examples, enrichment bars + forest, volcano).
 Person-level data are read only inside the Workbench; plotted are level means (levels with <= 20 persons are dropped), locus counts and odds ratios."""
 import os, numpy as np, pandas as pd
@@ -39,8 +42,8 @@ def draw_flow(ax, steps, last_color="#CFE3F3", fs=6):
     ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off"); n = len(steps); pitch = 100.0 / n; bh = pitch * 0.55
     for i, (cnt, lab, rule) in enumerate(steps):
         top = 100 - i * pitch - 1; yc = top - bh / 2
-        ax.add_patch(FancyBboxPatch((3, top - bh), 38, bh, boxstyle="round,pad=0.2,rounding_size=1.2", fc=last_color if i == n - 1 else "#F2F2F2", ec="#555555", lw=0.7))
-        ax.text(22, yc + bh * 0.16, cnt, ha="center", va="center", fontsize=fs + 1.5, fontweight="bold"); ax.text(22, yc - bh * 0.22, lab, ha="center", va="center", fontsize=fs)
+        ax.add_patch(FancyBboxPatch((3, top - bh), 34, bh, boxstyle="round,pad=0.2,rounding_size=1.2", fc=last_color if i == n - 1 else "#F2F2F2", ec="#555555", lw=0.7))
+        ax.text(20, yc + bh * 0.16, cnt, ha="center", va="center", fontsize=fs + 1.5, fontweight="bold"); ax.text(20, yc - bh * 0.22, lab, ha="center", va="center", fontsize=fs)
         if i > 0:
-            ax.annotate("", xy=(22, top + 0.3), xytext=(22, top + pitch - bh - 0.3), arrowprops=dict(arrowstyle="->", lw=0.7, color="#555555"))
-            if rule: ax.text(46, top + (pitch - bh) / 2, textwrap.fill(rule, 38), ha="left", va="center", fontsize=fs - 0.5)
+            ax.annotate("", xy=(20, top + 0.3), xytext=(20, top + pitch - bh - 0.3), arrowprops=dict(arrowstyle="->", lw=0.7, color="#555555"))
+            if rule: ax.text(41, top + (pitch - bh) / 2, textwrap.fill(rule, 30), ha="left", va="center", fontsize=fs - 0.8, linespacing=1.15)
