@@ -25,13 +25,14 @@ for k,(d,off) in enumerate((("gain",.2),("loss",-.2))):
     v=[steps[d].get(x,np.nan) for x in keys]; ax.barh(y+off,v,height=.38,color=OI[d],label=d)
     for yy,vv in zip(y+off,v): ax.text(vv+2,yy,m(vv),va="center",fontsize=7)
 ax.set_yticks(y); ax.set_yticklabels(lab); ax.set_xlabel("loci"); ax.legend(frameon=False,fontsize=7); ax.set_title("A  Funnel (called alleles)",loc="left",fontsize=8,fontweight="bold")
+MOT=pd.read_csv(os.environ["F3_UNIV"]+"/locus_table_ml2.tsv",sep="\t").set_index("new_index").ReferenceMotif.str.len()
 cand=pd.read_csv(O+"/cand_alleles_INTERNAL.csv"); cloud=pd.read_csv(O+"/common_cloud_INTERNAL.csv")
 for slot,(b,nm) in zip((gs[0,1],gs[1,0]),((12226,"AFF3"),(85918,"LINGO3"))):
     a=fig.add_subplot(slot); c=cloud[(cloud.bed_idx==b)&(cloud.len_bp>0)]; k=cand[(cand.bed_idx==b)&(cand.len_bp>0)]
     p5,p95,w=k.p5.iloc[0],k.p95.iloc[0],k.w.iloc[0]
-    a.axhspan(p5,p95,color="#DDDDDD",alpha=.6,lw=0); a.scatter(c.len_bp,c.m,s=2,c=OI["grey"],alpha=.25,lw=0,rasterized=True)
-    n=k[k.gain]; a.scatter(k[~k.gain].len_bp,k[~k.gain].m,s=3,c="#B3B3B3",alpha=.5,lw=0); a.scatter(n.len_bp,n.m,s=8,c=OI["gain"],lw=0)
-    a.axhline(p95+w,ls="--",c="k",lw=.6); a.set_xscale("log"); a.set_ylim(-.02,1.02); a.set_xlabel("allele length (bp, log)"); a.set_ylabel("window methylation")
+    a.axhspan(p5,p95,color="#DDDDDD",alpha=.6,lw=0); a.scatter((c.len_bp/MOT[b]),c.m,s=2,c=OI["grey"],alpha=.25,lw=0,rasterized=True)
+    n=k[k.gain]; a.scatter((k[~k.gain].len_bp/MOT[b]),k[~k.gain].m,s=3,c="#B3B3B3",alpha=.5,lw=0); a.scatter((n.len_bp/MOT[b]),n.m,s=8,c=OI["gain"],lw=0)
+    a.axhline(p95+w,ls="--",c="k",lw=.6); a.set_xscale("log"); a.set_ylim(-.02,1.02); a.set_xlabel("allele length (repeat units, log)"); a.set_ylabel("window methylation")
     a.set_title("%s  %s: %s called gain alleles"%("B" if nm=="AFF3" else "C",nm,m(len(n))),loc="left",fontsize=8,fontweight="bold")
 ax=fig.add_subplot(gs[1,1]); x=np.arange(2)
 for i,d in enumerate(("gain","loss")):
