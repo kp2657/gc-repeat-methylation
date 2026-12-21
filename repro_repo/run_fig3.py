@@ -34,7 +34,12 @@ def main(start="prep", eta=0.0):
             if s=="combine": C.run("12d_combine_fig2.py", F23_EXPO=e)
             if s=="finemap": C.run("13_finemap.py", F23_EXPO=e, F23_GAIN_ONLY=g, F23_ETA=str(eta), F23_WORKERS="15")
             if s=="funnel": C.run("14_funnel.py", F23_EXPO=e, F23_GAIN_ONLY=g, F23_ETA=str(eta))
-        if s=="compose": r3("35_compose_fig3.py"); r3("36_jadhav_controls.py")
+        if s=="compose":
+            r3("35_compose_fig3.py"); r3("36_jadhav_controls.py")
+            G=OUT+"fig_calledgain_final/final_loci.csv"; L=OUT+"fig_calledloss_final/final_loci.csv"
+            for nm,fin in (("f3_both",G+","+L),("f3_gain",G),("f3_loss",L)):
+                C.run("16_features.py", F23_FINAL=fin, F23_TABLE=OUT+"fig2_calledgain/locus_table.csv", F23_BG=WORK+"windows_long.csv", F23_FEAT=OUT+"feat_"+nm+"/")
+            r3("37_compose_fig3_full.py")  # composed Fig 3 (F3_OUT/figs/fig3_full_INTERNAL.png)
     print("FIG3 DONE")
 if __name__=="__main__":
     start=sys.argv[sys.argv.index("--from")+1] if "--from" in sys.argv else "prep"
