@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reproduce Fig 3 from scripts alone (called-allele design, decisions of 2026-12-20): python3 run_fig3.py [--from STAGE].
-Stages in order: prep, pcs, scanlong (window per locus), windows, select, reads, alleles, call, exposure, scan, anc, combine, finemap, funnel, compose.
+Stages in order: prep, pcs, scanlong (window per locus), windows, select, reads, alleles, call, exposure, scan, anc, combine, finemap, funnel, compose (compose also writes the literature-control table, stage 36).
 Every stage is resumable (skips finished outputs). reads is the long one (haplotagged BAM scan, about 3 h on 16 workers via gcsfuse).
 Prerequisite: run_fig1.py outputs, packed CpG sets, universe_ml2_inputs, ancestry_preds.tsv copy (see run_prep.py). Person-level files stay in ~/fig3_hap (not in the repo)."""
 import sys, os, subprocess
@@ -34,7 +34,7 @@ def main(start="prep", eta=0.0):
             if s=="combine": C.run("12d_combine_fig2.py", F23_EXPO=e)
             if s=="finemap": C.run("13_finemap.py", F23_EXPO=e, F23_GAIN_ONLY=g, F23_ETA=str(eta), F23_WORKERS="15")
             if s=="funnel": C.run("14_funnel.py", F23_EXPO=e, F23_GAIN_ONLY=g, F23_ETA=str(eta))
-        if s=="compose": r3("35_compose_fig3.py")
+        if s=="compose": r3("35_compose_fig3.py"); r3("36_jadhav_controls.py")
     print("FIG3 DONE")
 if __name__=="__main__":
     start=sys.argv[sys.argv.index("--from")+1] if "--from" in sys.argv else "prep"
