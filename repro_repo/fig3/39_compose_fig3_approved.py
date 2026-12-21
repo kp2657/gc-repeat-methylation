@@ -23,7 +23,7 @@ def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
 a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
-rules = ["", "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.95 as well"]
+rules = ["", ("per-locus rule; >= 3 alleles, BH q < 0.05, shift >= 0.2" if PFX == "dyn" else "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width"), "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.95 as well"]
 fl = []
 def sv(d, k): v = steps[d]; return 3733 if k == 0 else int(v[[0, 1, 2, 3, len(v) - 2, len(v) - 1][k]])
 for k in range(6): fl.append(("%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k))), lab[k] + " (gain / loss)", rules[k]))
