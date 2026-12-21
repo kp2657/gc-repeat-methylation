@@ -1,5 +1,5 @@
 """39_compose_fig3_approved.py: composed Fig 3 in the approved (v20) layout. Env: F3_OUT, F23_OUT, F3_UNIV, F23_FIG1_OUT.
-A flowchart funnel (gain/loss) | B called-allele statistic scatter | C Venn with Fig 2 Confirmed | D four example loci (allele length vs window methylation: grey common alleles, band p5-p95, dashed threshold, called alleles green; per-CpG track rows added when the track table exists) | E-H element/motif bars + odds ratios. Output F3_OUT/figs/fig3_composed_INTERNAL.png/pdf."""
+A flowchart funnel (gain/loss) | B called-allele statistic scatter | C Venn with Fig 2 Confirmed | D four example loci (allele length vs window methylation: grey common alleles, band p5-p95, dashed threshold, called alleles green; per-CpG track rows added when the track table exists) | E-H element/motif bars + odds ratios. Output F3_OUT/figs/fig3_composed_" + TG + "INTERNAL.png/pdf."""
 import os, sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter
@@ -8,21 +8,22 @@ from matplotlib.patches import Circle
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + "/../fig23"); sys.path.insert(0, HERE + "/../config")
 import lib_panels as LP  # also loads fontguard (Nimbus Sans)
 import warnings; warnings.filterwarnings("ignore")
-O = os.environ["F3_OUT"]; F = os.environ["F23_OUT"]; F1 = os.environ.get("F23_FIG1_OUT", os.path.expanduser("~/fig1_run/out/fig1/")); K = LP.OKI; GR = "#009E73"
+O = os.environ["F3_OUT"]; F = os.environ["F23_OUT"]; F1 = os.environ.get("F23_FIG1_OUT", os.path.expanduser("~/fig1_run/out/fig1/")); K = LP.OKI; PFX = os.environ.get("F3_PFX", "called"); TG = "dyn_" if PFX == "dyn" else ""; GR = "#009E73"
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42})
-steps = {d: pd.read_csv(F + "fig_called%s_final/funnel_steps.csv" % d).n.values for d in ("gain", "loss")}
-fin = {d: pd.read_csv(F + "fig_called%s_final/final_loci.csv" % d) for d in ("gain", "loss")}
+steps = {d: pd.read_csv(F + "fig_" + PFX + "%s_final/funnel_steps.csv" % d).n.values for d in ("gain", "loss")}
+fin = {d: pd.read_csv(F + "fig_" + PFX + "%s_final/final_loci_fm95.csv" % d) for d in ("gain", "loss")}
+steps = {d: np.array(list(steps[d][:-1]) + [int(fin[d].confirmed.astype(bool).sum())]) for d in steps}
 lt = pd.read_csv(os.environ["F3_UNIV"] + "/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}).merge(pd.read_csv(F1 + "locus_catalog_features.csv")[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
-MOT = lt.ReferenceMotif.str.len(); en = pd.read_csv(F + "feat_f3_both/enrichment_INTERNAL.csv")
+MOT = lt.ReferenceMotif.str.len(); en = pd.read_csv(F + "feat_f3_" + TG + "both/enrichment_INTERNAL.csv")
 cand = pd.read_csv(O + "/cand_alleles_INTERNAL.csv"); cloud = pd.read_csv(O + "/common_cloud_INTERNAL.csv"); calls = pd.read_csv(O + "/calls.csv").set_index("bed_idx")
-f2 = pd.read_csv(F + "fig_sum_final/final_loci.csv"); c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
+f2 = pd.read_csv(F + "fig_sum_final_fm95/final_loci.csv"); c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
 conf = {d: fin[d][fin[d].confirmed.astype(bool)] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return "<=20" if n <= 20 else "{:,}".format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
 a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
-rules = ["", "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.5 as well"]
+rules = ["", "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.95 as well"]
 fl = []
 def sv(d, k): v = steps[d]; return 3733 if k == 0 else int(v[[0, 1, 2, 3, len(v) - 2, len(v) - 1][k]])
 for k in range(6): fl.append(("%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k))), lab[k] + " (gain / loss)", rules[k]))
@@ -96,7 +97,7 @@ for j, (bi, nm, d) in enumerate(ex):
     if j == 0: s_.set_ylabel("region methylation")
 rr = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[2], hspace=0.28)
 for ri, (dd, letters) in enumerate((("gain", "EFGH"), ("loss", "IJKL"))):
-    en = pd.read_csv(F + "feat_f3_%s/enrichment_INTERNAL.csv" % dd)
+    en = pd.read_csv(F + "feat_f3_" + TG + "%s/enrichment_INTERNAL.csv" % dd)
     r2g = GridSpecFromSubplotSpec(1, 2, subplot_spec=rr[ri], wspace=0.22)
     ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
     lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
@@ -105,5 +106,6 @@ for ri, (dd, letters) in enumerate((("gain", "EFGH"), ("loss", "IJKL"))):
     for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
         sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
         LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
-fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and FINEMAP PIP > 0.5. Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
-os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_INTERNAL.pdf"); print("saved", ex)
+fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
+os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Per-locus call rule (examples in D show the frozen p5/p95 band)" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
+os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_" + TG + "INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_" + TG + "INTERNAL.pdf"); print("saved", ex)
