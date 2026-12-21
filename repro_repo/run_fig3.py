@@ -38,6 +38,8 @@ def main(start="prep", eta=0.0):
             r3("35_compose_fig3.py"); r3("36_jadhav_controls.py")
             G=OUT+"fig_calledgain_final/final_loci.csv"; L=OUT+"fig_calledloss_final/final_loci.csv"
             for nm,fin in (("f3_both",G+","+L),("f3_gain",G),("f3_loss",L)):
+                os.environ.setdefault("F3_BEDS", "12226:gain,85918:gain,95254:gain,96134:loss")  # AFF3, LINGO3 + automatic top gain/loss example picks of stage 39 (frozen)
+                r3("40_example_tracks.py")  # per-CpG tracks for the example loci (INTERNAL)
                 C.run("16_features.py", F23_FINAL=fin, F23_TABLE=OUT+"fig2_calledgain/locus_table.csv", F23_BG=WORK+"windows_long.csv", F23_FEAT=OUT+"feat_"+nm+"/")
             r3("39_compose_fig3_approved.py")
             r3("38_controls_figure.py")  # supplementary literature-control figure  # composed Fig 3 (F3_OUT/figs/fig3_full_INTERNAL.png)

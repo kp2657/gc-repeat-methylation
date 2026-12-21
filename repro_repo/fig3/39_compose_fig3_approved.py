@@ -17,7 +17,7 @@ f2 = pd.read_csv(F + "fig_sum_final/final_loci.csv"); c2 = set(f2.loc[f2.confirm
 conf = {d: fin[d][fin[d].confirmed.astype(bool)] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return "<=20" if n <= 20 else "{:,}".format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
-fig = plt.figure(figsize=(8.6, 12.4)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.25, 1.25, 1.3], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
+fig = plt.figure(figsize=(8.6, 14.2)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 1.3], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
 a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
 rules = ["", "frozen band rule on de novo window (>= 3 CpGs, gaps > 200 bp break); >= 3 alleles beyond p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.5 as well"]
@@ -43,15 +43,28 @@ for d in ("gain", "loss"):
         cc = cand[(cand.bed_idx == r.bed_idx) & (cand[d] == 1)]
         if cc.len_bp.round().nunique() >= 5 and len(cc) > 20: ex.append((int(r.bed_idx), None, d)); break
 ex = ex[:2] + [e for e in ex[2:] if e[2] == "gain"][:1] + [e for e in ex[2:] if e[2] == "loss"][:1]
-r1g = GridSpecFromSubplotSpec(1, 4, subplot_spec=gs[1], wspace=0.4)
+TR = pd.read_csv(O + "/tracks_INTERNAL.csv"); TL = pd.read_csv(O + "/tracks_loci.csv").set_index("bed_idx")
+r1g = GridSpecFromSubplotSpec(4, 4, subplot_spec=gs[1], wspace=0.4, hspace=0.35, height_ratios=[1, 0.8, 0.8, 1.5])
 for j, (bi, nm, d) in enumerate(ex):
-    ax = fig.add_subplot(r1g[j]); mot = MOT.loc[bi]; cl = cloud[cloud.bed_idx == bi]; cd = cand[cand.bed_idx == bi]; cl_c = cd[cd[d] == 1]; ot = cd[cd[d] != 1]
+    mot = MOT.loc[bi]; cl = cloud[cloud.bed_idx == bi]; cd = cand[cand.bed_idx == bi]; cl_c = cd[cd[d] == 1]; ot = cd[cd[d] != 1]
+    nmx = nm or (lt.loc[bi, "GencodeGeneName"] if isinstance(lt.loc[bi, "GencodeGeneName"], str) else "intergenic")
+    t = TR[TR.bed_idx == bi].copy(); t["f"] = t.nmod / t["cov"].clip(lower=1); pos = np.sort(t.pos.unique()); pi = {p_: k for k, p_ in enumerate(pos)}; t["k"] = t.pos.map(pi)
+    wk = sorted(t[t.in_win].k.unique()); ax0 = fig.add_subplot(r1g[0, j]); ax1 = fig.add_subplot(r1g[1, j], sharex=ax0); ax2 = fig.add_subplot(r1g[2, j], sharex=ax0)
+    ax0.set_title("%s %s (%s)\n%s called %s alleles" % (nmx, lt.loc[bi, "ReferenceMotif"], d, m(len(cl_c)), d), fontsize=6.5, pad=3)
+    for grp, col, axh in (("common", "black", ax1), ("called", GR, ax2)):
+        g = t[t.group == grp]; mu = g.groupby("k").f.mean(); ax0.plot(mu.index, mu.values, c=col, lw=0.8, label=grp)
+        pv = g.assign(a=g.person.astype(str) + "_" + g.hp.astype(str)).pivot_table(index="a", columns="k", values="f"); pv = pv.reindex(columns=range(len(pos)))
+        pv = pv.loc[pv.mean(axis=1).sort_values().index] if len(pv) else pv
+        axh.imshow(pv.values, aspect="auto", cmap="viridis", vmin=0, vmax=1, interpolation="nearest"); axh.set_yticks([]); axh.set_ylabel(("rest" if grp == "common" else "called") + "\nalleles", fontsize=6)
+    if wk: ax0.axvspan(min(wk) - 0.5, max(wk) + 0.5, color="#E69F00", alpha=0.2, lw=0)
+    ax0.set_ylim(0, 1); ax0.set_xticks([]); ax0.spines[["top", "right"]].set_visible(False); ax1.set_xticks([]); ax2.tick_params(labelbottom=False)
+    ax2.set_xlabel("%d CpGs plotted; %d in window" % (len(pos), len(wk)), fontsize=6, labelpad=2)
+    if j == 0: ax0.set_ylabel("mean methylation", fontsize=6.5); ax0.legend(frameon=False, fontsize=5.5, loc="upper left"); let(ax0, "D", -0.3)
+    ax = fig.add_subplot(r1g[3, j])
     if len(cl) > 2000: cl = cl.sample(2000, random_state=1)
     ax.scatter(cl.len_bp / mot, cl.m, s=2, c="#BBBBBB", lw=0, rasterized=True); ax.scatter(ot.len_bp / mot, ot.m, s=3, c="#777777", lw=0, rasterized=True); ax.scatter(cl_c.len_bp / mot, cl_c.m, s=5, c=GR, lw=0, rasterized=True)
     p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; ax.axhspan(p5, p95, color="#E69F00", alpha=0.18, lw=0); ax.axhline(p95 + w if d == "gain" else p5 - w, ls="--", c="k", lw=0.6)
-    nmx = nm or (lt.loc[bi, "GencodeGeneName"] if isinstance(lt.loc[bi, "GencodeGeneName"], str) else "intergenic"); ax.set_title("%s %s (%s)\n%s called %s alleles" % (nmx, lt.loc[bi, "ReferenceMotif"], d, m(len(cl_c)), d), fontsize=6.5, pad=3)
-    ax.set_xlabel("allele length (repeat units)"); ax.set_ylabel("window methylation" if j == 0 else ""); ax.spines[["top", "right"]].set_visible(False)
-    if j == 0: let(ax, "D", -0.3)
+    ax.set_xlabel("allele length (repeat units)"); ax.set_ylabel("region methylation" if j == 0 else ""); ax.spines[["top", "right"]].set_visible(False)
 r2g = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[2], wspace=0.22)
 ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
 lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
