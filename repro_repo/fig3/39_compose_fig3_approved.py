@@ -96,15 +96,16 @@ for j, (bi, nm, d) in enumerate(ex):
     s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
 rr = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[2], hspace=0.28)
-for ri, (dd, letters) in enumerate((("gain", "EFGH"), ("loss", "IJKL"))):
+for ri, (dd, letters) in enumerate((("gain", "EFGHIJ"), ("loss", "KLMNOP"))):
     en = pd.read_csv(F + "feat_f3_" + TG + "%s/enrichment_INTERNAL.csv" % dd)
-    r2g = GridSpecFromSubplotSpec(1, 2, subplot_spec=rr[ri], wspace=0.22)
+    r2g = GridSpecFromSubplotSpec(1, 3, subplot_spec=rr[ri], wspace=0.34)
     ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
     lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
-    em = en[en.group.isin(["Motif size"]) | ((en.group == "Motif") & (en.feature != "contains CpG"))].reset_index(drop=True); lab_m = [("motif " + f_) if g_ == "Motif size" else f_ for g_, f_ in zip(em.group, em.feature)]
+    el = en[en.group == "Motif size"].reset_index(drop=True); lab_l = [f_ + " bp" if str(f_).isdigit() else str(f_) for f_ in el.feature]
+    em = en[(en.group == "Motif") & (en.feature != "contains CpG")].reset_index(drop=True); lab_m = list(em.feature)
     cc_ = GN if dd == "gain" else LS
-    for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
-        sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.2, 1], wspace=0.08); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
+    for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (el, lab_l, "Repeat motif length, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
+        sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.1, 1], wspace=0.1); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
         LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
 fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
 os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Per-locus call rule (examples in D show the frozen p5/p95 band)" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
