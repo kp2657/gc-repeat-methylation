@@ -20,7 +20,7 @@ def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=
 fig = plt.figure(figsize=(8.6, 14.2)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 1.3], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
 a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
-rules = ["", "frozen band rule on de novo window (>= 3 CpGs, gaps > 200 bp break); >= 3 alleles beyond p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.5 as well"]
+rules = ["", "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width", "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.5 as well"]
 fl = []
 def sv(d, k): v = steps[d]; return 3733 if k == 0 else int(v[[0, 1, 2, 3, len(v) - 2, len(v) - 1][k]])
 for k in range(6): fl.append(("%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k))), lab[k] + " (gain / loss)", rules[k]))
@@ -33,7 +33,7 @@ b.set_xlabel("log2(1 + called alleles)"); b.set_ylabel("log10(1 + scan statistic
 c = fig.add_subplot(r0[2]); n3c = len(cb["gain"]) + len(cb["loss"]); both = len(c2 & (cb["gain"] | cb["loss"])); n2 = len(c2); r1, r2 = np.sqrt(n3c), np.sqrt(n2); s = 1.0
 c.add_patch(Circle((-r2 * 0.0, 0), r2, fc="#0072B2", alpha=0.35, ec="k", lw=0.6)); c.add_patch(Circle((r2 + r1 * 0.55 - r1 * 0.0, 0), r1, fc=GR, alpha=0.45, ec="k", lw=0.6))
 c.set_xlim(-r2 * 1.1, r2 + r1 * 0.55 + r1 * 1.1); c.set_ylim(-r2 * 1.2, r2 * 1.35); c.set_aspect("equal"); c.axis("off")
-c.text(0, 0, "{:,}".format(n2 - both), ha="center", fontsize=7); c.text(r2 + r1 * 0.55, 0, "{:,}".format(n3c - both), ha="center", fontsize=7); c.text((r2 + r1 * 0.55 - r1) / 2 + r2 / 2 * 0.0 + (r2 - r1 * 0.45) / 2 + r1 * 0.0, -r1 * 1.3, "shared: %d" % both, ha="center", fontsize=6.5)
+c.text(0, 0, "{:,}".format(n2 - both), ha="center", fontsize=7); c.text(r2 + r1 * 0.55, 0, "{:,}".format(n3c - both), ha="center", fontsize=7); c.text(r2 * 0.9, -r2 * 1.12, "shared: %d" % both, ha="center", fontsize=6.5)
 c.text(0, r2 * 1.1, "Fig 2 Confirmed\n(length-methylation)", ha="center", fontsize=6.5); c.text(r2 + r1 * 0.55, r2 * 0.75, "Fig 3 Confirmed\n(called alleles)", ha="center", fontsize=6.5); let(c, "C", 0.0)
 ex = [(12226, "AFF3", "gain"), (85918, "LINGO3", "gain")]
 for d in ("gain", "loss"):
