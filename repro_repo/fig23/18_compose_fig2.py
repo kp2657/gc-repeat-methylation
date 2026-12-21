@@ -27,7 +27,7 @@ def pick(sign):
             Lx, wm = LP.load_example_data(OUT, "sum", int(r.bed_idx), int(r.w_start), int(r.w_end)); mot = len(str(lt.loc[int(r.bed_idx), "ReferenceMotif"])); g = LP.level_means(np.round(Lx / mot), wm); g.to_csv(fn, index=False)
         if len(g) >= 5: return r
     return r
-exs = [pick(1.0), pick(-1.0)]
+exs = [conf[conf.bed_idx.astype(int) == 40052].iloc[0], pick(-1.0)]  # chr8:688,271 CCCCG (non-linear, locked example) and chr16 example
 pers = pd.read_csv(OUT + "persons_analysis.csv"); anc = pers.anc.astype(str).str.lower().values
 fig = plt.figure(figsize=(8.6, 11.2)); gs = GridSpec(4, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.5, 1, 1.15], wspace=0.34)
@@ -45,7 +45,7 @@ LP.draw_flow(a, steps); let(a, "A", 0.0)
 b = fig.add_subplot(r0[1]); gx = t.slope.clip(-LIM, LIM); y = t.meta_z.abs().clip(lower=0.1)
 b.scatter(gx[~t.rep], y[~t.rep], s=2, c="#BBBBBB", lw=0, rasterized=True); b.scatter(gx[t.rep], y[t.rep], s=2, c="#E69F00", lw=0, rasterized=True)
 b.set_yscale("log"); b.axhline(1.96, ls="--", c="k", lw=0.6); b.set_xlim(-LIM * 1.05, LIM * 1.05); b.set_xlabel("signed slope (methylation per SD of repeat length)", labelpad=2); b.set_ylabel("|z| (meta-analysis)", labelpad=2)
-b.set_title("{:,} of {:,} testable loci replicate".format(int(st["replicated"]), int(st["discovery BH q<0.05"])), fontsize=7, pad=4); b.spines[["top", "right"]].set_visible(False); let(b, "B")
+b.set_title("{:,} assessable loci; {:,} replicate".format(int(t.meta_beta.notna().sum()), int(st["replicated"])), fontsize=7, pad=4); b.spines[["top", "right"]].set_visible(False); let(b, "B")
 # C per-ancestry
 cg = GridSpecFromSubplotSpec(2, 3, subplot_spec=r0[2], wspace=0.5, hspace=0.75)
 for i, an in enumerate(ANC):
