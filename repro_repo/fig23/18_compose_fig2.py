@@ -30,7 +30,7 @@ def pick(sign):
     return r
 exs = [conf[conf.bed_idx.astype(int) == 40052].iloc[0], pick(-1.0)]  # chr8:688,271 CCCCG (non-linear, locked example) and chr16 example
 pers = pd.read_csv(OUT + "persons_analysis.csv"); anc = pers.anc.astype(str).str.lower().values
-fig = plt.figure(figsize=(8.6, 12.7)); gs = GridSpec(5, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3, 0.55], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
+fig = plt.figure(figsize=(8.6, 11.4)); gs = GridSpec(4, 1, figure=fig, height_ratios=[1.35, 0.8, 0.8, 1.3], hspace=0.42, left=0.12, right=0.985, top=0.975, bottom=0.07)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.5, 1, 1.15], wspace=0.34)
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 # A flowchart
@@ -87,23 +87,5 @@ from matplotlib.lines import Line2D; from matplotlib.patches import Patch
 fig.legend(handles=[Patch(fc="#999999", label="other tested loci"), Patch(fc=K["blue"], label="Confirmed (%s)" % "{:,}".format(len(conf))), Line2D([], [], marker="o", color="#444444", mfc=K["blue"], ls="", label="Confirmed vs other tested"), Line2D([], [], marker="o", color="#444444", mfc="white", ls="", label="open: BH q >= 0.05")], loc="lower center", ncol=4, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.012))
 fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
 
-# L: multivariable model (stage 19): adjusted effects and group attribution
-rL = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[4], width_ratios=[1.5, 1], wspace=0.95)
-_mv = OUT + "multivar/"; _o = pd.read_csv(_mv + "adjusted_or.csv"); _o = _o[_o.p < 0.05].reset_index(drop=True); _a = pd.read_csv(_mv + "attribution.csv")
-_k = np.log(_o.OR_per_sd) / np.log(_o.OR_per_unit.where(np.abs(np.log(_o.OR_per_unit)) > 1e-9, np.nan)); _k = _k.fillna(1.0)
-_lo = _o.lo ** _k; _hi = _o.hi ** _k; _y = np.arange(len(_o))[::-1]
-_nm = {"element: 5' UTR": "5' UTR", "element: 3' UTR": "3' UTR", "element: CDS": "CDS", "element: exon": "exon", "element: promoter": "promoter", "element: intergenic": "intergenic", "CGI overlap": "CGI overlap", "CGI within 1 kb (not overlapping)": "CGI within 1 kb", "TSS within 1 kb": "TSS within 1 kb", "motif length (log2 bp)": "motif length (log2)", "motif has CpG": "motif has CpG", "CpGs per repeat unit": "CpGs per unit", "log SD of repeat length": "SD of repeat length", "log window CpGs": "CpGs in window"}
-_c = ["#0072B2" if (" " in n and n.startswith("element")) or n.startswith(("CGI", "TSS")) else ("#D55E00" if n.startswith(("motif", "CpGs per")) else "#555555") for n in _o.feature]
-aL = fig.add_subplot(rL[0]); aL.axvline(1, color="k", lw=0.5, ls=":")
-for yy, a_, b_, c_, col in zip(_y, _lo, _hi, _o.OR_per_sd, _c): aL.plot([a_, b_], [yy, yy], color=col, lw=1.2); aL.plot([c_], [yy], "o", color=col, ms=3.5)
-[aL.text(1.02, yy_, "p %s" % ("< 0.001" if p_ < 0.001 else "= %.3f" % p_), transform=aL.get_yaxis_transform(), fontsize=6.5, va="center") for yy_, p_ in zip(_y, _o.p)]; aL.set_yticks(_y); aL.set_yticklabels([_nm.get(n, n) for n in _o.feature], fontsize=6.5); aL.set_xscale("log"); aL.set_xticks([0.5, 1, 2]); aL.set_xticklabels(["0.5", "1", "2"]); aL.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); aL.set_xlabel("adjusted odds ratio per SD (95% CI)")
-aL.spines[["top", "right"]].set_visible(False); aL.set_title("Confirmed vs other: terms with p < 0.05 in the joint model", fontsize=7, loc="left"); fig.text(0.03, aL.get_position().y1 + 0.012, "L", fontsize=10, fontweight="bold")
-bL = fig.add_subplot(rL[1]); _auc = dict(zip(_a.model, _a.cv_auc)); _b0 = _auc["detectability only"]; _f0 = _auc["full model"]
-_g = ["motif length", "motif identity"]; _yy = np.arange(len(_g))[::-1]
-bL.barh(_yy + 0.18, [_auc["add-one: " + g] - _b0 for g in _g], height=0.34, color="#009E73", label="added alone")
-bL.barh(_yy - 0.18, [_f0 - _auc["drop-one: " + g] for g in _g], height=0.34, color="#E69F00", label="lost if dropped")
-bL.set_yticks(_yy); bL.set_yticklabels(["motif\nlength", "motif\nidentity"], fontsize=6.5); bL.axvline(0, color="k", lw=0.5)
-bL.set_xlabel("change in cross-validated AUC"); bL.legend(frameon=False, fontsize=6.5, loc="upper right"); bL.spines[["top", "right"]].set_visible(False)
-bL.set_title("baseline %.2f, full %.2f" % (_b0, _f0), fontsize=7, loc="left")
 
 fig.savefig(OD + "fig2_composed.png", dpi=300); fig.savefig(OD + "fig2_composed.pdf"); print("saved", [int(e.bed_idx) for e in exs])
