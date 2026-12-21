@@ -39,7 +39,7 @@ def main(start="prep", eta=0.0):
             G=OUT+"fig_calledgain_final/final_loci.csv"; L=OUT+"fig_calledloss_final/final_loci.csv"
             for nm,fin in (("f3_both",G+","+L),("f3_gain",G),("f3_loss",L)):
                 C.run("16_features.py", F23_FINAL=fin, F23_TABLE=OUT+"fig2_calledgain/locus_table.csv", F23_BG=WORK+"windows_long.csv", F23_FEAT=OUT+"feat_"+nm+"/")
-            r3("37_compose_fig3_full.py")
+            r3("39_compose_fig3_approved.py")
             r3("38_controls_figure.py")  # supplementary literature-control figure  # composed Fig 3 (F3_OUT/figs/fig3_full_INTERNAL.png)
     print("FIG3 DONE")
 if __name__=="__main__":
