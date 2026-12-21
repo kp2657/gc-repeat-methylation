@@ -28,7 +28,7 @@ fl = []
 def sv(d, k): v = steps[d]; return 3733 if k == 0 else int(v[[0, 1, 2, 3, len(v) - 2, len(v) - 1][k]])
 for k in range(6): fl.append(("%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k))), lab[k] + " (gain / loss)", rules[k]))
 LP.draw_flow(a, fl, fs=5.5); let(a, "A", 0.0)
-tl = {d: pd.read_csv(F + "fig2_called%s/locus_table.csv" % d) for d in ("gain", "loss")}; GN, LS = "#009E73", "#CC79A7"
+tl = {d: pd.read_csv(F + "fig2_" + PFX + "%s/locus_table.csv" % d) for d in ("gain", "loss")}; GN, LS = "#009E73", "#CC79A7"
 b = fig.add_subplot(r0[1])
 for d, mk, col in (("gain", "o", GN), ("loss", "s", LS)):
     t = tl[d]; t = t[t.status == "ok"].copy(); bi_ = t.bed_idx.astype(int).values
@@ -43,14 +43,14 @@ c.add_patch(Circle((-r2 * 0.0, 0), r2, fc="#0072B2", alpha=0.35, ec="k", lw=0.6)
 c.set_xlim(-r2 * 1.1, r2 + r1 * 0.55 + r1 * 1.1); c.set_ylim(-r2 * 1.2, r2 * 1.35); c.set_aspect("equal"); c.axis("off")
 c.text(0, 0, "{:,}".format(n2 - both), ha="center", fontsize=7); c.text(r2 + r1 * 0.55, 0, "{:,}".format(n3c - both), ha="center", fontsize=7); c.text(r2 * 0.9, -r2 * 1.12, "shared: %d" % both, ha="center", fontsize=6.5)
 c.text(0, r2 * 1.1, "Fig 2 Confirmed\n(length-methylation)", ha="center", fontsize=6.5); c.text(r2 + r1 * 0.55, r2 * 0.75, "Fig 3 Confirmed\n(called alleles)", ha="center", fontsize=6.5); let(c, "C", 0.0)
-ex = [(12226, "AFF3", "gain"), (85918, "LINGO3", "gain")]
+ex = [(15357, None, "gain"), (85918, "LINGO3", "gain"), (12226, "AFF3", "gain"), (69193, None, "gain")]
 for d in ("gain", "loss"):
     q = conf[d][~conf[d].bed_idx.astype(int).isin([e[0] for e in ex])]
     q = q.assign(nc=calls.reindex(q.bed_idx.astype(int))["n_" + d].values).sort_values("nc", ascending=False)
     for _, r in q.iterrows():
         cc = cand[(cand.bed_idx == r.bed_idx) & (cand[d] == 1)]
         if cc.len_bp.round().nunique() >= 5 and len(cc) > 20: ex.append((int(r.bed_idx), None, d)); break
-ex = ex[:2] + [e for e in ex[2:] if e[2] == "gain"][:1] + [e for e in ex[2:] if e[2] == "loss"][:1]
+ex = ex[:4]
 TR = pd.read_csv(O + "/tracks_INTERNAL.csv"); TL = pd.read_csv(O + "/tracks_loci.csv").set_index("bed_idx")
 def stitch(v):
     v = np.array(v, float); m_ = np.isfinite(v)
