@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stage 13: fine-mapping funnel for candidate loci (Fig 2: exposure sum; Fig 3: exposure long). Per locus: plink2 export of +-250 kb SNPs (MAF>=1%, biallelic)
 from the AoU ACAF pgen for the analysis persons; outcome = window mean methylation (12b window, flank CpGs), exposure + SNPs residualised on intercept+age+sex+16 PCs+ancestry;
-candidate set = repeat length + up to MAXVAR (2000) SNPs with the strongest marginal |z| (same set for both methods); SuSiE (susieR, L=5) and FINEMAP (sss, 5 causal) PIPs.
-Detected = SuSiE repeat PIP>0.95; Confirmed = Detected and FINEMAP repeat PIP>0.5. Env: F23_OUT, F23_EXPO, F23_ETA (min eta2, provisional 0.05), F23_GAIN_ONLY, F23_WORKERS, F23_LIMIT, F23_TMP."""
+candidate set = repeat length + up to MAXVAR (2000) SNPs with the strongest marginal |z| (same set for both methods); SuSiE (susieR, L=5) and FINEMAP (sss, 5 causal) PIPs. FINEMAP sss is stochastic (no seed flag): repeat PIPs vary by about 1e-3 between reruns, tiers did not change; the secs column is timing.
+Detected = SuSiE repeat PIP>0.95; Confirmed = Detected and FINEMAP repeat PIP>0.5. Env: F23_OUT, F23_EXPO, F23_ETA (min eta2; Fig 2 uses 0.05, Fig 3 uses 0), F23_GAIN_ONLY, F23_WORKERS, F23_LIMIT, F23_TMP."""
 import os, sys, subprocess, shutil, numpy as np, pandas as pd, time
 from multiprocessing import Pool
 OUT = os.environ["F23_OUT"]; EXPO = os.environ.get("F23_EXPO", "sum"); ETA = float(os.environ.get("F23_ETA", "0.05")); GAIN = os.environ.get("F23_GAIN_ONLY", "0") == "1"
