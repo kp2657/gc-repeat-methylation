@@ -67,7 +67,9 @@ ex = []; chosen_ = []
 TLx = pd.read_csv(O + '/tracks_loci.csv').set_index('bed_idx'); TRx = set(pd.read_csv(O + '/tracks_INTERNAL.csv', usecols=['bed_idx']).bed_idx)
 for d in ('gain', 'loss'):
     k_n = 0
-    for _, r in conf[d].sort_values('eta2', ascending=False).iterrows():
+    HPx = pd.read_csv(O + '/het_paired_f3rl.csv').set_index('bed_idx'); qd = conf[d][conf[d].bed_idx.astype(int).isin(HPx.index)].copy(); qd['md'] = HPx.loc[qd.bed_idx.astype(int), 'mean_d'].values; qd['npr'] = HPx.loc[qd.bed_idx.astype(int), 'n_pairs'].values; qd['ncp'] = TT.set_index('bed_idx').loc[qd.bed_idx.astype(int), 'w_ncpg'].values
+    qd = qd[(qd.npr >= 10) & (qd.ncp >= 10) & (qd.md * (1 if d == 'gain' else -1) > 0)]; qd = qd.assign(a_=qd.md.abs()).sort_values('a_', ascending=False)
+    for _, r in qd.iterrows():
         if int(r.bed_idx) not in TLx.index or int(r.bed_idx) not in TRx: continue
         if any(c_ == TLx.loc[int(r.bed_idx), 'chrom'] and abs(s_ - TLx.loc[int(r.bed_idx), 'start']) < 50000 for c_, s_ in chosen_): continue
         cc = cand[(cand.bed_idx == r.bed_idx) & (cand[d] == 1)]
@@ -102,7 +104,7 @@ for j, (bi, nm, d) in enumerate(ex):
     a0.plot(xx, stitch(np.nanmean(Mr, 0)), color="k", lw=.7); a0.plot(xx, stitch(np.nanmean(Mt, 0)), color=col, lw=.9)
     if wk: a0.axvspan(min(wk), max(wk), color=col, alpha=.2, lw=0)
     a0.axvline(rep, color="k", ls=":", lw=.6); a0.set_ylim(0, 1.22); a0.set_yticks([0, .25, .5, .75, 1]); a0.set_xticks([]); a0.set_title("%s %s" % (name, d), pad=2, fontsize=7)
-    rr_ = conf[d][conf[d].bed_idx.astype(int) == bi].iloc[0]; a0.text(0.98, 0.99, 'eta2 %.3f' % rr_.eta2 + chr(10) + '%d carrier alleles' % len(cd[cd[d] == 1]), transform=a0.transAxes, ha='right', va='top', fontsize=5.5)
+    rr_ = conf[d][conf[d].bed_idx.astype(int) == bi].iloc[0]; a0.text(0.98, 0.99, 'outlier - common %+.2f' % HPx.loc[bi, 'mean_d'] + chr(10) + '%d carrier alleles' % len(cd[cd[d] == 1]), transform=a0.transAxes, ha='right', va='top', fontsize=5.5)
     if j == 0: a0.set_ylabel("mean methylation"); let(a0, "D", -0.3)
     for nmr, Mm, ids, gi in (("reference\nalleles", Mr, ri, 1), ("outlier\nalleles", Mt, ti, 2)):
         h = fig.add_subplot(r1g[gi, j]); h.imshow(fillg(Mm[ids]), aspect="auto", cmap="YlOrBr", vmin=0, vmax=1, interpolation="nearest"); h.set_xticks([]); h.set_yticks([]); h.axvline(rep - .5, color="k", ls=":", lw=.6)
@@ -116,6 +118,7 @@ for j, (bi, nm, d) in enumerate(ex):
     s_ = fig.add_subplot(r1g[3, j]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
     if len(cl) > 3000: cl = cl.sample(3000, random_state=1)
     s_.scatter(cl.len_bp / mot, cl.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(ot.len_bp / mot, ot.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(cl_c.len_bp / mot, cl_c.m, s=11, c=col, alpha=1, lw=.4, edgecolors="k")
+    s_.axhspan(p5, p95, color='#999999', alpha=.22, lw=0, zorder=0); s_.text(0.02, 0.98, '%d%% of outlier alleles inside the common band' % round(100 * ((cl_c.m >= p5) & (cl_c.m <= p95)).mean()), transform=s_.transAxes, fontsize=5, va='top')
     s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
     s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
