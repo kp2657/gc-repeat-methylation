@@ -20,18 +20,17 @@ cand = pd.read_csv(O + "/cand_alleles_INTERNAL.csv"); cloud = pd.read_csv(O + "/
 f2 = pd.read_csv(F + "fig_sum_final_fm95/final_loci.csv")
 c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
 conf = {d: fin[d] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
-def m(n): return "<=20" if n <= 20 else "{:,}".format(int(n))
+def m(n): return '{:,}'.format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = '\u2265'
 NG, NL = len(fin['gain']), len(fin['loss'])
 fl = [('3,733', 'autosomal outlier loci (Fig 1 rule)', 'Fig 1 rule: longest allele ' + GE + ' min(5x p90, large gap); chrX (114 loci) not analysed'),
-      ('3,411', 'TRGT and reads agree, shared CpG window', 'excluded: 303 TRGT/read disagreement, 19 no shared CpG window'),
-      ('2,589', GE + '3 carriers with a read-resolved outlier allele', 'excluded: 822 with fewer than 3 carrier persons; exposure = outlier allele length'),
+      ('2,589', 'data filter', 'TRGT and reads agree, shared CpG window, ' + GE + '3 carriers of a read-resolved outlier allele; excluded 1,144: 303 TRGT/read disagreement, 19 no shared CpG window, 822 with fewer than 3 carrier persons; exposure = outlier allele length'),
       ('542', 'discovery', 'window methylation vs allele length, permutation within ancestry, FDR'),
       ('366', 'replicated', 'same sign in all testable ancestries'),
-      ('%d' % (NG + NL), 'SuSiE and FINEMAP PIP ' + GE + ' 0.95 (%d gain / %d loss)' % (NG, NL), 'one test: both PIPs ' + GE + ' 0.95')]
+      ('%d' % (NG + NL), 'final, PIP ' + GE + ' 0.95 (%d gain / %d loss)' % (NG, NL), 'one test: SuSiE and FINEMAP PIPs ' + GE + ' 0.95')]
 LP.draw_flow(a, fl, fs=5.5); let(a, 'A', 0.0)
 GN, LS = '#009E73', '#CC79A7'
 b = fig.add_subplot(r0[1])
@@ -74,7 +73,7 @@ def fillg(M):
     return M
 rng = np.random.default_rng(1); r1g = GridSpecFromSubplotSpec(4, 4, subplot_spec=gs[1], wspace=0.3, hspace=0.45, height_ratios=[1.1, 1.7, 0.7, 1.5])
 for j, (bi, nm, d) in enumerate(ex):
-    col = GN if d == "gain" else LS; mot = MOT.loc[bi]; cl = cloud[cloud.bed_idx == bi]; cd = cand[cand.bed_idx == bi]; cl_c = cd[cd[d] == 1]; ot = cd[cd[d] != 1]
+    col = GN if d == "gain" else LS; mot = MOT.loc[bi]; cl = cloud[cloud.bed_idx == bi]; cd = cand[cand.bed_idx == bi]; cl_c = cd; ot = cd[cd[d] != 1]
     name = nm or ("%s:%s" % (TL.loc[bi, "chrom"], "{:,}".format(int(TL.loc[bi, "start"]))))
     t = TR[TR.bed_idx == bi].copy(); t["f"] = t.nmod / t["cov"].clip(lower=1); pos = np.sort(t.pos.unique()); t["k"] = t.pos.map({p_: k_ for k_, p_ in enumerate(pos)}); nC = len(pos)
     wk = sorted(t[t.in_win].k.unique()); rep = int(np.searchsorted(pos, TL.loc[bi, "start"]))
@@ -85,7 +84,7 @@ for j, (bi, nm, d) in enumerate(ex):
     if len(Mt_) < 2: Mt_ = Mt[np.isfinite(Mt).mean(1) >= 0.1]
     Mt = Mt_; ri = rng.choice(len(Mr), min(24, len(Mr)), replace=False); ti = rng.choice(len(Mt), min(9, len(Mt)), replace=False)
     a0 = fig.add_subplot(r1g[0, j]); xx = np.arange(nC)
-    a0.fill_between(xx, stitch(np.nanpercentile(Mr, 25, 0)), stitch(np.nanpercentile(Mr, 75, 0)), color="k", alpha=.12, lw=0); a0.plot(xx, stitch(np.nanmean(Mr, 0)), color="k", lw=.7); a0.plot(xx, stitch(np.nanmean(Mt, 0)), color=col, lw=.9)
+    a0.plot(xx, stitch(np.nanmean(Mr, 0)), color="k", lw=.7); a0.plot(xx, stitch(np.nanmean(Mt, 0)), color=col, lw=.9)
     if wk: a0.axvspan(min(wk), max(wk), color=col, alpha=.2, lw=0)
     a0.axvline(rep, color="k", ls=":", lw=.6); a0.set_ylim(0, 1); a0.set_xticks([]); a0.set_title("%s %s" % (name, d), pad=2, fontsize=7)
     if j == 0: a0.set_ylabel("mean methylation"); let(a0, "D", -0.3)
@@ -101,7 +100,7 @@ for j, (bi, nm, d) in enumerate(ex):
     s_ = fig.add_subplot(r1g[3, j]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
     if len(cl) > 3000: cl = cl.sample(3000, random_state=1)
     s_.scatter(cl.len_bp / mot, cl.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(ot.len_bp / mot, ot.m, s=2, c="#999999", alpha=.25, lw=0, rasterized=True); s_.scatter(cl_c.len_bp / mot, cl_c.m, s=11, c=col, alpha=1, lw=.4, edgecolors="k")
-    s_.axhspan(p5, p95, color="#bbbbbb", alpha=.25, lw=0); s_.axhline(th, color="k", lw=.5, ls="--"); s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
+    s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
     s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
 rr = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[2], hspace=0.28)
@@ -116,6 +115,6 @@ for ri, (dd, letters) in enumerate((("gain", "EFGHIJ"), ("loss", "KLMNOP"))):
     for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (el, lab_l, "Repeat motif length, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
         sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.1, 1], wspace=0.1); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
         LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
-fig.text(0.12, 0.012, "Final set = replicated and both SuSiE and FINEMAP PIP ≥ 0.95 (one test); exposure = read-resolved outlier-allele length. Enrichment background: the 2,589 tested loci. Counts ≤ 20 shown as ≤20. Autosomes.", fontsize=5.5)
-os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Read-resolved outlier-allele length vs window methylation; D shows the common-allele p5-p95 band for reference only" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
+fig.text(0.12, 0.012, "Final set = replicated and both SuSiE and FINEMAP PIP ≥ 0.95 (one test); exposure = read-resolved outlier-allele length. Enrichment background: the 2,589 tested loci. Autosomes.", fontsize=5.5)
+os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Read-resolved outlier-allele length vs window methylation" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
 os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_reads_INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_reads_INTERNAL.pdf"); print("saved", ex)
