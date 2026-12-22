@@ -26,39 +26,54 @@ fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ra
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = '\u2265'
 NG, NL = len(fin['gain']), len(fin['loss'])
-fl = [('3,733', 'autosomal outlier loci (Fig 1 rule)', 'Fig 1 rule: longest allele ' + GE + ' min(5x p90, large gap); chrX (114 loci) not analysed'),
-      ('2,589', 'data filter', 'TRGT and reads agree, shared CpG window, ' + GE + '3 carriers of a read-resolved outlier allele; excluded 1,144: 303 TRGT/read disagreement, 19 no shared CpG window, 822 with fewer than 3 carrier persons; exposure = outlier allele length'),
-      ('542', 'discovery', 'window methylation vs allele length, permutation within ancestry, FDR'),
-      ('366', 'replicated', 'same sign in all testable ancestries'),
-      ('%d' % (NG + NL), 'final, PIP ' + GE + ' 0.95 (%d gain / %d loss)' % (NG, NL), 'one test: SuSiE and FINEMAP PIPs ' + GE + ' 0.95')]
-LP.draw_flow(a, fl, fs=5.5); let(a, 'A', 0.0)
+a.set_xlim(0, 1); a.set_ylim(0, 1); a.axis('off')
+def bx(x0, y0, w, h, top, sub, fc='#F2F2F2'):
+    a.add_patch(plt.Rectangle((x0, y0), w, h, fc=fc, ec='#555555', lw=.7)); a.text(x0 + w / 2, y0 + h * .66, top, ha='center', va='center', fontsize=7, fontweight='bold'); a.text(x0 + w / 2, y0 + h * .28, sub, ha='center', va='center', fontsize=5.5)
+def ar(x0, y0, x1, y1): a.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='->', lw=.7, color='#333333'))
+bx(.15, .86, .7, .12, '3,733', 'autosomal outlier loci'); ar(.5, .86, .5, .80)
+bx(.15, .68, .7, .12, '2,589', 'data filter'); ar(.5, .68, .5, .62)
+bx(.15, .50, .7, .12, '542', 'discovery'); ar(.5, .50, .5, .44)
+bx(.15, .32, .7, .12, '366', 'replicated')
+a.text(.5, .265, 'SuSiE and FINEMAP PIP ' + GE + ' 0.95', ha='center', va='center', fontsize=5.5)
+ar(.38, .235, .27, .185); ar(.62, .235, .73, .185)
+bx(.06, .04, .42, .14, str(NG), 'gain', '#CDEBE2'); bx(.52, .04, .42, .14, str(NL), 'loss', '#EED3E1')
+let(a, 'A', 0.0)
 GN, LS = '#009E73', '#CC79A7'
 b = fig.add_subplot(r0[1])
 t = TT[TT.p.notna()].copy()
 cbm = set(NEWFIN.bed_idx.astype(int)); repm = t.replicated.fillna(False).astype(bool).values
 isf = t.bed_idx.astype(int).isin(cbm).values
 x = np.sign(t.stat.values) * np.log10(1 + np.abs(t.stat.values)); y = t.eta2.values
-b.scatter(x[~repm], y[~repm], s=2, c='#DDDDDD', lw=0, rasterized=True, label='tested (%s)' % m((~repm).sum()))
+b.scatter(x[~repm], y[~repm], s=2, c='#DDDDDD', lw=0, rasterized=True, label='not replicated (%s)' % m((~repm).sum()))
 b.scatter(x[repm & ~isf], y[repm & ~isf], s=3, c='#999999', lw=0, rasterized=True, label='replicated, not fine-mapped (%s)' % m((repm & ~isf).sum()))
 for d_, col_ in (('gain', GN), ('loss', LS)):
     k_ = isf & ((t.stat.values > 0) if d_ == 'gain' else (t.stat.values < 0))
     b.scatter(x[k_], y[k_], s=5, c=col_, lw=0, rasterized=True, label='%s (%s)' % (d_, m(k_.sum())))
 b.axvline(0, color='k', lw=.4)
 b.set_xlabel('association statistic (signed log10(1 + |z|))'); b.set_ylabel('variance explained (eta2)')
-b.legend(frameon=False, fontsize=5.5, loc='upper center'); b.spines[['top', 'right']].set_visible(False); let(b, 'B', -0.02)
-c = fig.add_subplot(r0[2]); n3c = len(cb["gain"]) + len(cb["loss"]); both = len(c2 & (cb["gain"] | cb["loss"])); n2 = len(c2); r1, r2 = np.sqrt(n3c), np.sqrt(n2); s = 1.0
-c.add_patch(Circle((-r2 * 0.0, 0), r2, fc="#0072B2", alpha=0.35, ec="k", lw=0.6)); c.add_patch(Circle((r2 + r1 * 0.55 - r1 * 0.0, 0), r1, fc=GR, alpha=0.45, ec="k", lw=0.6))
-c.set_xlim(-r2 * 1.1, r2 + r1 * 0.55 + r1 * 1.1); c.set_ylim(-r2 * 1.2, r2 * 1.35); c.set_aspect("equal"); c.axis("off")
-c.text(0, 0, "{:,}".format(n2 - both), ha="center", fontsize=7); c.text(r2 + r1 * 0.55, 0, "{:,}".format(n3c - both), ha="center", fontsize=7); c.text(r2 * 0.9, -r2 * 1.12, "shared: %d" % both, ha="center", fontsize=6.5)
-c.text(0, r2 * 1.1, "Fig 2 Confirmed\n(length-methylation)", ha="center", fontsize=6.5); c.text(r2 + r1 * 0.55, r2 * 0.75, "Fig 3 final\n(allele length)", ha="center", fontsize=6.5); let(c, "C", 0.0)
-ex = [(15357, None, "gain"), (85918, "LINGO3", "gain"), (12226, "AFF3", "gain"), (255, None, "gain")]
-for d in ("gain", "loss"):
-    q = conf[d][~conf[d].bed_idx.astype(int).isin([e[0] for e in ex])]
-    q = q.assign(nc=calls.reindex(q.bed_idx.astype(int))["n_" + d].values).sort_values("nc", ascending=False)
-    for _, r in q.iterrows():
+b.legend(frameon=False, fontsize=5.5, loc='upper right'); b.spines[['top', 'right']].set_visible(False); let(b, 'B', -0.02)
+cg = GridSpecFromSubplotSpec(2, 1, subplot_spec=r0[2], hspace=0.2)
+c2g = set(f2.loc[f2.confirmed.astype(bool) & (f2.sign > 0), 'bed_idx'].astype(int)); c2l = set(f2.loc[f2.confirmed.astype(bool) & (f2.sign < 0), 'bed_idx'].astype(int))
+for ii, (ttl, s2_, s3_, cc_) in enumerate((('gain', c2g, cb['gain'], GN), ('loss', c2l, cb['loss'], LS))):
+    c = fig.add_subplot(cg[ii]); both_ = len(s2_ & s3_); r2_ = np.sqrt(len(s2_)); r1_ = np.sqrt(len(s3_)); x1_ = r2_ + r1_ * .55
+    c.add_patch(Circle((0, 0), r2_, fc='#0072B2', alpha=0.35, ec='k', lw=0.6)); c.add_patch(Circle((x1_, 0), r1_, fc=cc_, alpha=0.45, ec='k', lw=0.6))
+    c.set_xlim(-r2_ * 1.1, x1_ + r1_ * 1.1); c.set_ylim(-r2_ * 1.25, r2_ * 1.35); c.set_aspect('equal'); c.axis('off')
+    c.text(0, 0, m(len(s2_) - both_), ha='center', va='center', fontsize=7); c.text(x1_ + r1_ * .2, 0, m(len(s3_) - both_), ha='center', va='center', fontsize=7)
+    c.text(r2_ * 0.9, -r2_ * 1.15, 'shared: %d' % both_, ha='center', fontsize=6)
+    c.text(0, r2_ * 1.08, 'Fig 2 ' + ttl, ha='center', fontsize=6); c.text(x1_, r1_ * 1.08, 'Fig 3 ' + ttl, ha='center', fontsize=6)
+    if ii == 0: let(c, 'C', 0.0)
+NMS = {85918: 'LINGO3', 12226: 'AFF3'}
+ex = []; chosen_ = []
+TLx = pd.read_csv(O + '/tracks_loci.csv').set_index('bed_idx'); TRx = set(pd.read_csv(O + '/tracks_INTERNAL.csv', usecols=['bed_idx']).bed_idx)
+for d in ('gain', 'loss'):
+    k_n = 0
+    for _, r in conf[d].sort_values('eta2', ascending=False).iterrows():
+        if int(r.bed_idx) not in TLx.index or int(r.bed_idx) not in TRx: continue
+        if any(c_ == TLx.loc[int(r.bed_idx), 'chrom'] and abs(s_ - TLx.loc[int(r.bed_idx), 'start']) < 50000 for c_, s_ in chosen_): continue
         cc = cand[(cand.bed_idx == r.bed_idx) & (cand[d] == 1)]
-        if cc.len_bp.round().nunique() >= 5 and len(cc) > 20: ex.append((int(r.bed_idx), None, d)); break
-ex = ex[:4]
+        if cc.len_bp.round().nunique() >= 5 and len(cc) >= 20:
+            ex.append((int(r.bed_idx), NMS.get(int(r.bed_idx)), d)); chosen_.append((TLx.loc[int(r.bed_idx), 'chrom'], TLx.loc[int(r.bed_idx), 'start'])); k_n += 1
+            if k_n == 2: break
 TR = pd.read_csv(O + "/tracks_INTERNAL.csv"); TL = pd.read_csv(O + "/tracks_loci.csv").set_index("bed_idx")
 def stitch(v):
     v = np.array(v, float); m_ = np.isfinite(v)
@@ -86,7 +101,8 @@ for j, (bi, nm, d) in enumerate(ex):
     a0 = fig.add_subplot(r1g[0, j]); xx = np.arange(nC)
     a0.plot(xx, stitch(np.nanmean(Mr, 0)), color="k", lw=.7); a0.plot(xx, stitch(np.nanmean(Mt, 0)), color=col, lw=.9)
     if wk: a0.axvspan(min(wk), max(wk), color=col, alpha=.2, lw=0)
-    a0.axvline(rep, color="k", ls=":", lw=.6); a0.set_ylim(0, 1); a0.set_xticks([]); a0.set_title("%s %s" % (name, d), pad=2, fontsize=7)
+    a0.axvline(rep, color="k", ls=":", lw=.6); a0.set_ylim(0, 1.22); a0.set_yticks([0, .25, .5, .75, 1]); a0.set_xticks([]); a0.set_title("%s %s" % (name, d), pad=2, fontsize=7)
+    rr_ = conf[d][conf[d].bed_idx.astype(int) == bi].iloc[0]; a0.text(0.98, 0.99, 'eta2 %.3f' % rr_.eta2 + chr(10) + '%d carrier alleles' % len(cd[cd[d] == 1]), transform=a0.transAxes, ha='right', va='top', fontsize=5.5)
     if j == 0: a0.set_ylabel("mean methylation"); let(a0, "D", -0.3)
     for nmr, Mm, ids, gi in (("reference\nalleles", Mr, ri, 1), ("outlier\nalleles", Mt, ti, 2)):
         h = fig.add_subplot(r1g[gi, j]); h.imshow(fillg(Mm[ids]), aspect="auto", cmap="YlOrBr", vmin=0, vmax=1, interpolation="nearest"); h.set_xticks([]); h.set_yticks([]); h.axvline(rep - .5, color="k", ls=":", lw=.6)
