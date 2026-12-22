@@ -21,23 +21,40 @@ conf = {d: fin[d][fin[d].confirmed.astype(bool)] for d in fin}; cb = {d: set(con
 def m(n): return "<=20" if n <= 20 else "{:,}".format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
-r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[1.35, 1, 1], wspace=0.35)
-a = fig.add_subplot(r0[0]); lab = ["autosomal outlier loci", "called (>= 3 alleles, testable)", "discovery BH q<0.05", "replicated", "Detected", "Confirmed"]
-rules = ["", ("per-locus rule; >= 3 alleles, BH q < 0.05, shift >= 0.2" if PFX == "dyn" else "frozen band rule; >= 3 alleles beyond the p5-p95 band by one band width"), "scan BH q < 0.05 (per direction)", "same sign in every testable ancestry; meta BH q < 0.05", "SuSiE repeat PIP > 0.95", "FINEMAP repeat PIP > 0.95 as well"]
-fl = []
-def sv(d, k): v = steps[d]; return 3733 if k == 0 else int(v[[0, 1, 2, 3, len(v) - 2, len(v) - 1][k]])
-for k in range(6): fl.append(("%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k))), lab[k] + " (gain / loss)", rules[k]))
+r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
+a = fig.add_subplot(r0[0]); GE = "\u2265"
+lab = ["outlier loci (Fig 1 rule)", "baseline fit possible", GE + "3 outlier alleles", GE + "3 called alleles", "methylation assoc.", "replicated", "SuSiE PIP > 0.95", "+ FINEMAP: Confirmed"]
+rules = ["Fig 1 rule: longest allele " + GE + "5x p90 or large gap",
+         "window and " + GE + "8 common alleles (at or below the locus 90th percentile)",
+         "outlier allele = longer than the locus 90th percentile, with methylation data",
+         "counts below are gain / loss; each outlier allele tested vs the length-trend baseline: BH q < 0.05, shift " + GE + "0.2" if PFX == "dyn" else "frozen band rule: " + GE + "3 alleles beyond the p5-p95 band by one band width",
+         "carrier allele length vs flank-CpG methylation; BH q < 0.05",
+         "same sign in all ancestries; meta BH q < 0.05",
+         "repeat PIP > 0.95",
+         "repeat PIP > 0.95"]
+cdy = pd.read_csv(O + "/dyn/calls_dyn.csv"); N_FIT = int(cdy.n_common.notna().sum()); N_OUT = int((cdy.n_cand >= 3).sum())
+def sv(d, k):
+    v = steps[d]
+    if k == 0: return 3733
+    if k == 1: return N_FIT
+    if k == 2: return N_OUT
+    return int(v[[1, 2, 3, len(v) - 2, len(v) - 1][k - 3]])
+fl = [(("{:,}".format(sv("gain", k)) if k < 3 else "%s / %s" % ("{:,}".format(sv("gain", k)), "{:,}".format(sv("loss", k)))), lab[k], rules[k]) for k in range(8)]
 LP.draw_flow(a, fl, fs=5.5); let(a, "A", 0.0)
 tl = {d: pd.read_csv(F + "fig2_" + PFX + "%s/locus_table.csv" % d) for d in ("gain", "loss")}; GN, LS = "#009E73", "#CC79A7"
 b = fig.add_subplot(r0[1])
+cdyn = pd.read_csv(os.environ["F3_OUT"] + "/dyn/calls_dyn.csv").set_index("bed_idx")
+rng = np.random.RandomState(1)
 for d, mk, col in (("gain", "o", GN), ("loss", "s", LS)):
-    t = tl[d]; t = t[t.status == "ok"].copy(); bi_ = t.bed_idx.astype(int).values
-    cm = cloud[cloud.bed_idx.isin(bi_)].merge(calls[["p5", "p95", "w"]].reset_index(), on="bed_idx"); th = cm.p95 + cm.w if d == "gain" else cm.p5 - cm.w
-    frac = ((cm.m > th) if d == "gain" else (cm.m < th)).groupby(cm.bed_idx).mean(); cc = calls.reindex(bi_)
-    k_ = cc["n_" + d].values.astype(float); ex_ = cc.n_cand.values * frac.reindex(bi_).fillna(0).values
-    x = np.log2((k_ + 0.5) / (ex_ + 0.5)); y = np.log10(1 + np.abs(t.stat.values)); isc = np.isin(bi_, list(cb[d]))
-    b.scatter(x[~isc], y[~isc], s=3, c="#BBBBBB", marker=mk, lw=0, rasterized=True, label=("tested loci" if d == "gain" else None)); b.scatter(x[isc], y[isc], s=10, c=col, marker=mk, lw=0, label="Confirmed " + d)
-b.set_xlabel("flagged / expected outlier alleles (log2)"); b.set_ylabel("log10(1 + |statistic|)"); b.legend(frameon=False, fontsize=6, loc="upper left"); b.spines[["top", "right"]].set_visible(False); let(b, "B")
+    t = tl[d].copy(); nf = cdyn["dyn_n_" + d].reindex(t.bed_idx.astype(int).values).fillna(0).values
+    x = np.log10(1 + nf) + rng.uniform(-0.04, 0.04, len(t)); ok = (t.status == "ok").values
+    y = np.where(ok, np.log10(1 + np.abs(t.stat.fillna(0).values)), -0.25 + rng.uniform(-0.08, 0.08, len(t)))
+    isc = np.isin(t.bed_idx.astype(int).values, list(cb[d]))
+    b.scatter(x[~ok], y[~ok], s=2, c="#DDDDDD", marker=mk, lw=0, rasterized=True, label=("no statistic (<3 called alleles)" if d == "gain" else None))
+    b.scatter(x[ok & ~isc], y[ok & ~isc], s=3, c="#999999", marker=mk, lw=0, rasterized=True, label=("tested (>=3 called alleles)" if d == "gain" else None))
+    b.scatter(x[isc], y[isc], s=5, c=col, marker=mk, lw=0, rasterized=True, label="Confirmed " + d)
+b.set_xticks(np.log10(1 + np.array([0, 1, 2, 5, 20, 100]))); b.set_xticklabels(["0", "1", "2", "5", "20", "100"])
+b.set_xlabel("called alleles per locus (all 3,733 outlier loci)"); b.set_ylabel("log10(1 + |statistic|)"); b.legend(frameon=False, fontsize=6, loc="lower right"); b.set_yticks([-0.25, 0, 0.5, 1.0, 1.5, 2.0]); b.set_yticklabels(["none", "0", "0.5", "1.0", "1.5", "2.0"]); b.spines[["top", "right"]].set_visible(False); let(b, "B")
 c = fig.add_subplot(r0[2]); n3c = len(cb["gain"]) + len(cb["loss"]); both = len(c2 & (cb["gain"] | cb["loss"])); n2 = len(c2); r1, r2 = np.sqrt(n3c), np.sqrt(n2); s = 1.0
 c.add_patch(Circle((-r2 * 0.0, 0), r2, fc="#0072B2", alpha=0.35, ec="k", lw=0.6)); c.add_patch(Circle((r2 + r1 * 0.55 - r1 * 0.0, 0), r1, fc=GR, alpha=0.45, ec="k", lw=0.6))
 c.set_xlim(-r2 * 1.1, r2 + r1 * 0.55 + r1 * 1.1); c.set_ylim(-r2 * 1.2, r2 * 1.35); c.set_aspect("equal"); c.axis("off")
