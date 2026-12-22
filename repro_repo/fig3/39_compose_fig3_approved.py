@@ -23,7 +23,7 @@ def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = "\u2265"
-lab = ["outlier loci (Fig 1 rule)", "baseline fit possible", GE + "3 outlier alleles", GE + "3 called alleles", "methylation assoc.", "replicated", "SuSiE PIP > 0.95", "+ FINEMAP: Confirmed"]
+lab = ["outlier loci (Fig 1 rule)", "assessable (enough alleles)", GE + "3 outlier alleles", GE + "3 called alleles", "methylation assoc.", "replicated", "SuSiE PIP > 0.95", "+ FINEMAP: Confirmed"]
 rules = ["Fig 1 rule: longest allele " + GE + "5x p90 or large gap",
          "window and " + GE + "8 common alleles (at or below the locus 90th percentile)",
          "outlier allele = longer than the locus 90th percentile, with methylation data",
@@ -60,7 +60,7 @@ c.add_patch(Circle((-r2 * 0.0, 0), r2, fc="#0072B2", alpha=0.35, ec="k", lw=0.6)
 c.set_xlim(-r2 * 1.1, r2 + r1 * 0.55 + r1 * 1.1); c.set_ylim(-r2 * 1.2, r2 * 1.35); c.set_aspect("equal"); c.axis("off")
 c.text(0, 0, "{:,}".format(n2 - both), ha="center", fontsize=7); c.text(r2 + r1 * 0.55, 0, "{:,}".format(n3c - both), ha="center", fontsize=7); c.text(r2 * 0.9, -r2 * 1.12, "shared: %d" % both, ha="center", fontsize=6.5)
 c.text(0, r2 * 1.1, "Fig 2 Confirmed\n(length-methylation)", ha="center", fontsize=6.5); c.text(r2 + r1 * 0.55, r2 * 0.75, "Fig 3 Confirmed\n(called alleles)", ha="center", fontsize=6.5); let(c, "C", 0.0)
-ex = [(15357, None, "gain"), (85918, "LINGO3", "gain"), (12226, "AFF3", "gain"), (69193, None, "gain")]
+ex = [(15357, None, "gain"), (85918, "LINGO3", "gain"), (12226, "AFF3", "gain"), (255, None, "gain")]
 for d in ("gain", "loss"):
     q = conf[d][~conf[d].bed_idx.astype(int).isin([e[0] for e in ex])]
     q = q.assign(nc=calls.reindex(q.bed_idx.astype(int))["n_" + d].values).sort_values("nc", ascending=False)

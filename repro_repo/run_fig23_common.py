@@ -2,7 +2,7 @@
 Prerequisite: run_fig1.py (screen table in ~/fig1_run/), the packed per-CpG sets, universe_ml2_inputs, ancestry_preds.tsv copy (see run_prep.py)."""
 import os, sys, subprocess
 H = os.path.expanduser("~/"); HERE = os.path.dirname(os.path.abspath(__file__)) + "/"; F = HERE + "fig23/"
-OUT = H + "fig23_run/out/"
+OUT = H + os.environ.get("F23_RUN", "fig23_run") + "/out/"
 def run(script, **env):
     e = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", F23_OUT=OUT, F23_PERS=OUT + "persons_analysis.csv", F23_ANC=H + "fig23_run/ancestry_preds.tsv", **env)
     print("RUN", script, env, flush=True); r = subprocess.run([sys.executable, F + script], env=e, cwd=HERE)

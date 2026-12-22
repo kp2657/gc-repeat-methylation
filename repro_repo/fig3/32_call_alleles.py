@@ -2,7 +2,7 @@
 """Fig 3 stage 32: frozen band-rule allele caller (rule frozen 2026-12-12, applied to read-resolved haplotypes).
 Per locus (one shared-rule window, stage 31): L90 = 90th percentile of all TRGT allele lengths (bp, analysis persons). Common haplotypes = both haplotypes of persons whose longest TRGT allele <= L90 (no length-haplotype pairing needed). Band = p5..p95 of window methylation (nmod/cov, cov>=MINCOV) of common haplotypes, w = p95-p5.
 Candidate alleles = read-resolved haplotypes (stage 30/31: >=2 spanning reads, window cov>=MINCOV) with median read length > L90. Gain if methylation > p95+w; loss if < p5-w. A locus is CALLED when >=3 candidate alleles count (gain and loss separate).
-Env: F3_OUT, F3_MAP, F3_WIN, F3_UNIV, F3_PERS, F3_MINCOV (20). Out: F3_OUT/calls.csv (aggregate), F3_OUT/cand_alleles_INTERNAL.csv (person-level, internal), F3_OUT/common_cloud_INTERNAL.csv (read-resolved common haplotypes)."""
+Env: F3_OUT, F3_MAP, F3_WIN, F3_UNIV, F3_PERS, F3_MINCOV (20), F3_MINREADS (2), F3_CUT (optional: f1cut_per_locus.csv, candidates must also be >= the locus Fig 1 cut). Out: F3_OUT/calls.csv (aggregate), F3_OUT/cand_alleles_INTERNAL.csv (person-level, internal), F3_OUT/common_cloud_INTERNAL.csv (read-resolved common haplotypes)."""
 import os, glob, numpy as np, pandas as pd
 E = os.environ; OUT = E["F3_OUT"]; MINCOV = int(E.get("F3_MINCOV", 20)); U = E["F3_UNIV"]
 win = pd.read_csv(E["F3_WIN"]); mp = pd.read_csv(E["F3_MAP"]); mp = mp[mp.outlier & mp.bed_idx.isin(win.bed_idx)]
@@ -22,7 +22,12 @@ D["common_person"] = COMMON[D.l.values, D.i.values]
 c = D[D.common_person]
 q = c.groupby("l").m.quantile([0.05, 0.95]).unstack(); q.columns = ["p5", "p95"]; q["n_common_haps"] = c.groupby("l").size()
 q["w"] = q.p95 - q.p5; q["L90"] = L90[q.index.values]
-cand = D[D.len_bp.notna() & (D.n_reads >= 2)].copy(); cand = cand.join(q[["p5", "p95", "w", "L90"]], on="l"); cand = cand[cand.len_bp > cand.L90]
+cand = D[D.len_bp.notna() & (D.n_reads >= int(E.get("F3_MINREADS", 2)))].copy(); cand = cand.join(q[["p5", "p95", "w", "L90"]], on="l"); cand = cand[cand.len_bp > cand.L90]
+if E.get("F3_EXCLUDE"):  # loci where TRGT and reads disagree (stage 31c)
+    _fl = pd.read_csv(E["F3_EXCLUDE"]); cand = cand[~cand.bed_idx.isin(_fl[_fl.flagged].bed_idx)].copy()
+if E.get("F3_CUT"):  # Fig 1 cut for outlier alleles (stage 31b), decided 2026-12-21
+    _cut = pd.read_csv(E["F3_CUT"]).set_index("bed_idx").cut_bp
+    cand = cand[cand.len_bp >= cand.bed_idx.map(_cut).fillna(np.inf)].copy()
 cand["gain"] = cand.m > cand.p95 + cand.w; cand["loss"] = cand.m < cand.p5 - cand.w
 agg = cand.groupby("l").agg(n_cand=("m", "size"), n_gain=("gain", "sum"), n_loss=("loss", "sum"))
 res = q.join(agg, how="left").fillna({"n_cand": 0, "n_gain": 0, "n_loss": 0}); res["bed_idx"] = B[res.index.values]

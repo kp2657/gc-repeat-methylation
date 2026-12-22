@@ -5,7 +5,7 @@ Outputs use the exposure names dyngain / dynloss (scan_dyn*, fig2_dyn*, fig_dyn*
 import sys, os, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_fig23_common as C
-H = C.H; OUT = C.OUT; HERE = C.HERE; F3 = HERE + "fig3/"; HP = H + "fig3_hap/full/"
+H = C.H; OUT = C.OUT; HERE = C.HERE; F3 = HERE + "fig3/"; HP = H + os.environ.get("F3_HP", "fig3_hap/full") + "/"
 def r3(script, **env):
     e = dict(os.environ, OMP_NUM_THREADS="1", F23_OUT=OUT, F3_OUT=HP, **env)
     print("RUN", script, flush=True); r = subprocess.run([sys.executable, F3 + script], env=e, cwd=HERE)
