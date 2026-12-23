@@ -77,7 +77,7 @@ for d in ('gain', 'loss'):
         if cc.len_bp.round().nunique() >= 5 and len(cc) >= 20:
             ex.append((int(r.bed_idx), NMS.get(int(r.bed_idx)), d)); chosen_.append((TLx.loc[int(r.bed_idx), 'chrom'], TLx.loc[int(r.bed_idx), 'start'])); k_n += 1
             if k_n == 2: break
-ex = [(85918, 'LINGO3', 'gain'), (92074, None, 'gain'), (83060, None, 'loss'), (443, None, 'loss')]; TR = pd.read_csv(O + "/tracks_INTERNAL.csv"); TL = pd.read_csv(O + "/tracks_loci.csv").set_index("bed_idx")
+ex = [(85918, 'LINGO3', 'gain'), (92074, None, 'gain'), (35773, None, 'loss'), (443, None, 'loss')]; TR = pd.read_csv(O + "/tracks_INTERNAL.csv"); TL = pd.read_csv(O + "/tracks_loci.csv").set_index("bed_idx")
 def stitch(v):
     v = np.array(v, float); m_ = np.isfinite(v)
     if 0 < m_.sum() < len(v): v[~m_] = np.interp(np.where(~m_)[0], np.where(m_)[0], v[m_])
