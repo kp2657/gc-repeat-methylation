@@ -19,7 +19,7 @@ TT = pd.read_csv(F + 'fig2_f3tw/locus_table.csv')
 lt = pd.read_csv(os.environ["F3_UNIV"] + "/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}).merge(pd.read_csv(F1 + "locus_catalog_features.csv")[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
 MOT = lt.ReferenceMotif.str.len(); en = None
 cand = pd.read_csv(O + "/cand_alleles_INTERNAL.csv"); cloud = pd.read_csv(O + "/common_cloud_INTERNAL.csv"); calls = pd.read_csv(O + "/calls.csv").set_index("bed_idx")
-f2 = pd.read_csv(F + os.environ.get("F23_FIG2_FINAL", "fig_sum_final_fm95") + "/final_loci.csv")
+f2 = pd.read_csv(F + os.environ.get("F23_FIG2_FINAL", "fig_sum_varonly_final") + "/final_loci.csv")
 c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
 conf = {d: fin[d] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return '{:,}'.format(int(n))
