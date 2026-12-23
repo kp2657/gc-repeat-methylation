@@ -119,15 +119,20 @@ for j, (bi, nm, d) in enumerate(ex):
     s_ = fig.add_subplot(r1g[3, j]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
     if len(cl) > 3000: cl = cl.sample(3000, random_state=1)
     cutu = float(_fe.set_index('bed_idx').loc[bi, 'cutoff']) / mot; lo_ = cl[cl.len_bp / mot < cutu]; edx = np.logspace(np.log10(max(1, min(cl.len_bp.min(), cl_c.len_bp.min()) / mot * .9)), np.log10(max(cl.len_bp.max(), cl_c.len_bp.max()) / mot * 1.1), 36); edy = np.linspace(0, 1, 26)
-    for dfh, cmh in ((cl, 'Greys'), (cl_c, 'Greens' if d == 'gain' else 'RdPu')):
-        hh, _, _ = np.histogram2d(dfh.len_bp / mot, dfh.m, bins=[edx, edy]); pm = s_.pcolormesh(edx, edy, np.ma.masked_equal(hh.T, 0), cmap=cmh, norm=matplotlib.colors.LogNorm(vmin=1, vmax=60), rasterized=True)
-        pass
-    s_.axvline(cutu, color='k', ls='--', lw=.7)
+    _hi = cl_c.copy(); _hi['u'] = _hi.len_bp / mot; _lo = cl[cl.len_bp / mot < cutu]
+    _qs = np.unique(np.quantile(_hi.u, [0, 1/3, 2/3, 1])); _grp = [(_lo.m.values, 'below cutoff')]
+    for k_ in range(len(_qs) - 1):
+        _sel = _hi[(_hi.u >= _qs[k_]) & ((_hi.u <= _qs[k_ + 1]) if k_ == len(_qs) - 2 else (_hi.u < _qs[k_ + 1]))]
+        _grp.append((_sel.m.values, '%d-%d' % (round(_qs[k_]), round(_qs[k_ + 1]))))
+    _grp = [g_ for g_ in _grp if len(g_[0]) > 0]
+    bp_ = s_.boxplot([g_[0] for g_ in _grp], positions=range(len(_grp)), whis=(5, 95), widths=.6, showfliers=False, patch_artist=True, medianprops=dict(color='k', lw=1))
+    for k_, p_ in enumerate(bp_['boxes']): p_.set_facecolor('#BBBBBB' if k_ == 0 else col); p_.set_edgecolor('#444444'); p_.set_linewidth(.6)
+    s_.set_xticks(range(len(_grp))); s_.set_xticklabels(['%s' % g_[1] + chr(10) + 'n=%d' % len(g_[0]) for g_ in _grp], fontsize=5.5)
+    s_.set_xlim(-0.6, len(_grp) - 0.4)
 
-    s_.set_xscale("log"); s_.xaxis.set_minor_formatter(NullFormatter()); s_.set_ylim(-0.03, 1.03)
-    s_.set_xlabel("allele length (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
+    s_.set_ylim(-0.03, 1.03)
+    s_.set_xlabel("allele length group (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
     if j == 0: s_.set_ylabel("region methylation")
-_pm0 = matplotlib.cm.ScalarMappable(norm=matplotlib.colors.LogNorm(1, 60), cmap='Greys'); _ca = fig.add_axes([0.62, 0.503, 0.25, 0.003]); _cb = fig.colorbar(_pm0, cax=_ca, orientation='horizontal'); _cb.ax.tick_params(labelsize=5, length=1.5, pad=1); _cb.set_label('alleles per bin (log scale; grey = below cutoff, colour = at or above)', fontsize=5, labelpad=1)
 rr = GridSpecFromSubplotSpec(4, 1, subplot_spec=gs[2], hspace=0.34)
 for ri, (dd, letters, tg) in enumerate((("gain", "EFGHIJ", "scored"), ("loss", "KLMNOP", "scored"), ("gain", "QRSTUV", "all"), ("loss", "WXYZab", "all"))):
     en = pd.read_csv(F + 'feat_f3tw_' + tg + '_' + dd + '/enrichment_INTERNAL.csv'); bgl = ' vs tested loci' if tg == 'scored' else ' vs 101,019 screened'
