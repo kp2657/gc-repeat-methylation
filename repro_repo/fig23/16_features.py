@@ -26,7 +26,7 @@ for g in ["intron","5' UTR","3' UTR","CDS","exon","promoter","intergenic"]: feat
 feat[("CpG island","intersecting")]=(d.cpgi_distance_bp==0).values
 feat[("CpG island","within 1 kb")]=(d.cpgi_distance_bp<=1000).values
 feat[("TSS","within 1 kb")]=(d.TSS_dist<=1000).values
-cm=np.array(["CG" in (s+s) for s in d.CanonicalMotif.fillna("")]); feat[("Motif","contains CpG")]=cm
+cm=np.array(["CG" in (s+s) for s in d.CanonicalMotif.fillna("")]); feat[("Motif","contains CpG")]=cm; feat[("Motif","contains A/T")]=np.array([("A" in m) or ("T" in m) for m in d.CanonicalMotif.fillna("")])
 for k in range(2,7): feat[("Motif size",str(k)+" bp" if k<6 else "6+ bp")]=(d.CanonicalMotif.fillna("").str.len().values==k) if k<6 else (d.CanonicalMotif.fillna("").str.len().values>=6)
 mot=d.CanonicalMotif.fillna("NA"); n=len(d)
 for mo,c in mot.value_counts().items():

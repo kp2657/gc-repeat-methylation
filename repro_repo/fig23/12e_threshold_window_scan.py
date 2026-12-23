@@ -14,7 +14,7 @@ B = importlib.import_module("12b_methylation_scan")
 OUT, SD, MAXPERM, RSTOP, MINW = B.OUT, B.SD, B.MAXPERM, B.RSTOP, B.MINW
 BATCH = 200; NCUT = int(os.environ.get("F3_NCUT", 15)); MINA = int(os.environ.get("F3_MINA", 3))
 def cutoffs(v):
-    p90 = np.percentile(v, 90); u = np.unique(v[v >= p90])
+    p90 = np.percentile(v, float(os.environ.get("F3_PCT", 90))); u = np.unique(v[v >= p90])
     u = np.array([x for x in u if (v >= x).sum() >= MINA and (v < x).sum() >= MINA])
     if len(u) > NCUT: u = u[np.unique(np.round(np.linspace(0, len(u) - 1, NCUT)).astype(int))]
     return u

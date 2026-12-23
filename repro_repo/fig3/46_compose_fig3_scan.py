@@ -1,3 +1,4 @@
+import matplotlib.ticker
 import matplotlib, matplotlib.colors
 """39_compose_fig3_approved.py: composed Fig 3 in the approved (v20) layout. Env: F3_OUT, F23_OUT, F3_UNIV, F23_FIG1_OUT.
 A flowchart funnel (gain/loss) | B called-allele statistic scatter | C Venn with Fig 2 Confirmed | D four example loci (allele length vs window methylation: grey common alleles, band p5-p95, dashed threshold, called alleles green; per-CpG track rows added when the track table exists) | E-H element/motif bars + odds ratios. Output F3_OUT/figs/fig3_composed_reads_INTERNAL.png/pdf."""
@@ -18,12 +19,12 @@ TT = pd.read_csv(F + 'fig2_f3tw/locus_table.csv')
 lt = pd.read_csv(os.environ["F3_UNIV"] + "/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}).merge(pd.read_csv(F1 + "locus_catalog_features.csv")[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
 MOT = lt.ReferenceMotif.str.len(); en = None
 cand = pd.read_csv(O + "/cand_alleles_INTERNAL.csv"); cloud = pd.read_csv(O + "/common_cloud_INTERNAL.csv"); calls = pd.read_csv(O + "/calls.csv").set_index("bed_idx")
-f2 = pd.read_csv(F + "fig_sum_final_fm95/final_loci.csv")
+f2 = pd.read_csv(F + os.environ.get("F23_FIG2_FINAL", "fig_sum_final_fm95") + "/final_loci.csv")
 c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
 conf = {d: fin[d] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return '{:,}'.format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
-fig = plt.figure(figsize=(8.6, 23.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 3.6, 5.6], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
+fig = plt.figure(figsize=(8.6, 19.2)); gs = GridSpec(5, 1, figure=fig, height_ratios=[1.15, 4.7, 1.0, 1.0, 1.6], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = '\u2265'
 NG, NL = len(fin['gain']), len(fin['loss'])
@@ -33,8 +34,8 @@ def bx(x0, y0, w, h, top, sub, fc='#F2F2F2'):
 def ar(x0, y0, x1, y1): a.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='->', lw=.7, color='#333333'))
 bx(.15, .86, .7, .12, '3,733', 'autosomal outlier loci'); ar(.5, .86, .5, .80)
 bx(.15, .68, .7, .12, '3,131', 'data filter: cutoff and window assessable'); ar(.5, .68, .5, .62)
-bx(.15, .50, .7, .12, '503', 'discovery'); ar(.5, .50, .5, .44)
-bx(.15, .32, .7, .12, '353', 'replicated')
+bx(.15, .50, .7, .12, m(TT.discovery.fillna(False).astype(bool).sum()), 'discovery'); ar(.5, .50, .5, .44)
+bx(.15, .32, .7, .12, m(TT.replicated.fillna(False).astype(bool).sum()), 'replicated')
 a.text(.5, .265, 'SuSiE and FINEMAP PIP ' + GE + ' 0.95', ha='center', va='center', fontsize=5.5)
 ar(.38, .235, .27, .185); ar(.62, .235, .73, .185)
 bx(.06, .04, .42, .14, str(NG), 'gain', '#CDEBE2'); bx(.52, .04, .42, .14, str(NL), 'loss', '#EED3E1')
@@ -89,7 +90,7 @@ def fillg(M):
         if 0 < m_.sum() < len(v): v[~m_] = np.interp(np.where(~m_)[0], np.where(m_)[0], v[m_])
         elif m_.sum() == 0: v[:] = 0
     return M
-rng = np.random.default_rng(1); r1g = GridSpecFromSubplotSpec(4, 4, subplot_spec=gs[1], wspace=0.3, hspace=0.45, height_ratios=[0.9, 1.4, 0.6, 2.6])
+rng = np.random.default_rng(1); r1g = GridSpecFromSubplotSpec(4, 4, subplot_spec=gs[1], wspace=0.3, hspace=0.45, height_ratios=[0.9, 1.4, 0.6, 4.4])
 for j, (bi, nm, d) in enumerate(ex):
     col = GN if d == "gain" else LS; mot = MOT.loc[bi]; cl = cloud[cloud.bed_idx == bi]; cd = cand[cand.bed_idx == bi]; cl_c = cd; ot = cd[cd[d] != 1]
     name = nm or ("%s:%s" % (TL.loc[bi, "chrom"], "{:,}".format(int(TL.loc[bi, "start"]))))
@@ -116,35 +117,32 @@ for j, (bi, nm, d) in enumerate(ex):
         for s_ in h.spines.values(): s_.set_visible(False)
         if j == 0: h.set_ylabel(nmr, labelpad=1, fontsize=7)
     h.set_xlabel("%d CpGs plotted; %d in window" % (nC, len(wk)), labelpad=1, fontsize=6.5)
-    s_ = fig.add_subplot(r1g[3, j]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
+    _sg = r1g[3, j].subgridspec(2, 1, height_ratios=[1, 1], hspace=.55); s_ = fig.add_subplot(_sg[0]); p5, p95, w = calls.loc[bi, ["p5", "p95", "w"]]; th = p95 + w if d == "gain" else p5 - w
     if len(cl) > 3000: cl = cl.sample(3000, random_state=1)
     cutu = float(_fe.set_index('bed_idx').loc[bi, 'cutoff']) / mot; lo_ = cl[cl.len_bp / mot < cutu]; edx = np.logspace(np.log10(max(1, min(cl.len_bp.min(), cl_c.len_bp.min()) / mot * .9)), np.log10(max(cl.len_bp.max(), cl_c.len_bp.max()) / mot * 1.1), 36); edy = np.linspace(0, 1, 26)
     _hi = cl_c.copy(); _hi['u'] = _hi.len_bp / mot; _lo = cl[cl.len_bp / mot < cutu]
-    _qs = np.unique(np.quantile(_hi.u, [0, 1/3, 2/3, 1])); _grp = [(_lo.m.values, 'below cutoff')]
-    for k_ in range(len(_qs) - 1):
-        _sel = _hi[(_hi.u >= _qs[k_]) & ((_hi.u <= _qs[k_ + 1]) if k_ == len(_qs) - 2 else (_hi.u < _qs[k_ + 1]))]
-        _grp.append((_sel.m.values, '%d-%d' % (round(_qs[k_]), round(_qs[k_ + 1]))))
-    _grp = [g_ for g_ in _grp if len(g_[0]) > 0]
-    bp_ = s_.boxplot([g_[0] for g_ in _grp], positions=range(len(_grp)), whis=(5, 95), widths=.6, showfliers=False, patch_artist=True, medianprops=dict(color='k', lw=1))
-    for k_, p_ in enumerate(bp_['boxes']): p_.set_facecolor('#BBBBBB' if k_ == 0 else col); p_.set_edgecolor('#444444'); p_.set_linewidth(.6)
-    s_.set_xticks(range(len(_grp))); s_.set_xticklabels(['%s' % g_[1] + chr(10) + 'n=%d' % len(g_[0]) for g_ in _grp], fontsize=5.5)
-    s_.set_xlim(-0.6, len(_grp) - 0.4)
+    _lo = _lo.assign(u=_lo.len_bp / mot); _hi = _hi.assign(u=_hi.len_bp / mot); _a = pd.concat([_lo.assign(g=0), _hi.assign(g=1)])
+    _ed = np.unique(np.concatenate([np.exp(np.linspace(np.log(_a.u.min()), np.log(cutu), 7)), np.exp(np.linspace(np.log(cutu), np.log(_a.u.max()) + 1e-6, 7))]))
+    for _k in range(len(_ed) - 1):
+        _d = _a[(_a.u >= _ed[_k]) & (_a.u < _ed[_k + 1])]
+        if len(_d) < 1: continue
+        _xc = np.sqrt(_ed[_k] * _ed[_k + 1]); _my = _d.m.median()
+        s_.scatter(_xc, _my, s=6 + 6 * np.sqrt(len(_d)), color=(col if _d.g.mean() > .5 else '#888888'), alpha=.8, edgecolor='k', linewidth=.3, zorder=3)
+        s_.text(_xc, min(_my + .08, 1.1), str(len(_d)), fontsize=4.5, ha='center')
+    s_.set_xscale('log'); s_.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); s_.axvline(cutu, color='k', ls='--', lw=.6); s_.set_ylim(-.05, 1.18)
+    _srt = _a.sort_values('u').reset_index(drop=True)
+    _ins = fig.add_subplot(_sg[1])
+    _ins.vlines(np.arange(len(_srt)), 0, _srt.m, color=[col if g_ else '#AAAAAA' for g_ in _srt.g], lw=.5)
+    _ins.axvline(int((_srt.g == 0).sum()), color='k', ls='--', lw=.6); _ins.set_ylim(0, 1); _ins.set_xlim(0, len(_srt))
+    _ins.set_xlabel('alleles ordered by length (short to long)', fontsize=6.5, labelpad=1); _ins.tick_params(labelsize=6); _ins.spines[['top', 'right']].set_visible(False)
+    if j == 0: _ins.set_ylabel('region methylation\n(each allele)', fontsize=6.5)
 
     s_.set_ylim(-0.03, 1.03)
-    s_.set_xlabel("allele length group (repeat units)"); s_.spines[["top", "right"]].set_visible(False)
-    if j == 0: s_.set_ylabel("region methylation")
-rr = GridSpecFromSubplotSpec(4, 1, subplot_spec=gs[2], hspace=0.34)
-for ri, (dd, letters, tg) in enumerate((("gain", "EFGHIJ", "scored"), ("loss", "KLMNOP", "scored"), ("gain", "QRSTUV", "all"), ("loss", "WXYZab", "all"))):
-    en = pd.read_csv(F + 'feat_f3tw_' + tg + '_' + dd + '/enrichment_INTERNAL.csv'); bgl = ' vs tested loci' if tg == 'scored' else ' vs 101,019 screened'
-    r2g = GridSpecFromSubplotSpec(1, 3, subplot_spec=rr[ri], wspace=0.34)
-    ei = en[(en.group.isin(["Genomic element", "CpG island", "TSS"])) | ((en.group == "Motif") & (en.feature == "contains CpG"))].reset_index(drop=True)
-    lab_i = [(("CGI " if g_ == "CpG island" else "TSS ") + f_.replace("intersecting", "overlap").replace("within 1 kb", "<1 kb")) if g_ in ("CpG island", "TSS") else (f_ if g_ == "Genomic element" else "motif has CpG") for g_, f_ in zip(ei.group, ei.feature)]
-    el = en[en.group == "Motif size"].reset_index(drop=True); lab_l = [f_ + " bp" if str(f_).isdigit() else str(f_) for f_ in el.feature]
-    em = en[(en.group == "Motif") & (en.feature != "contains CpG")].reset_index(drop=True); lab_m = list(em.feature)
-    cc_ = GN if dd == "gain" else LS
-    for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s%s" % (dd, bgl)), (el, lab_l, "Repeat motif length, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
-        sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.1, 1], wspace=0.1); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
-        LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
-
+    s_.set_xlabel("allele length (repeat units, log)", labelpad=1); s_.spines[["top", "right"]].set_visible(False)
+    if j == 0: s_.set_ylabel("median methylation\n(bubble = n alleles)", fontsize=6.5)
+import lib_gainloss as GL
+GL.bars(fig, gs[2], F + "feat_f3tw_scored_gain/enrichment_INTERNAL.csv", "gain", "gain: genomic element, vs tested loci", "EFGHIJ")
+GL.bars(fig, gs[3], F + "feat_f3tw_scored_loss/enrichment_INTERNAL.csv", "loss", "loss: genomic element, vs tested loci", "KLMNOP")
+GL.draw2(fig, gs[4], F + "feat_f3tw_scored_gain/enrichment_INTERNAL.csv", F + "feat_f3tw_scored_loss/enrichment_INTERNAL.csv", "QR")
 os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Read-resolved outlier-allele length vs window methylation" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
 os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_reads_INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_reads_INTERNAL.pdf"); print("saved", ex)
