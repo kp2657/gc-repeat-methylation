@@ -43,6 +43,9 @@ def job(args):
     pers = pd.read_csv(OUT + "persons_analysis.csv"); pcs = np.load(OUT + "pcs.npy")
     anc = pers["anc"].values; ua = sorted(set(anc)); A = np.stack([(anc == u).astype(float) for u in ua[1:]], 1)
     cov = np.column_stack([np.ones(len(pers)), pers["age"].values, pers["male"].values, pcs, A]).astype(float)
+    _xc=os.environ.get('F23_EXTRA_COV')
+    if _xc:
+        cov=np.column_stack([cov,np.load(OUT+_xc)])
     okc = np.isfinite(cov).all(1)
     rng = np.random.default_rng(sum(ord(c) for c in sname + chrom + EXPO))
     OUTL = dict(zip(mp["bed_idx"].astype(int), mp["outlier"].astype(bool)))

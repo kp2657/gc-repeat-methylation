@@ -32,7 +32,7 @@ def bx(x0, y0, w, h, top, sub, fc='#F2F2F2'):
     a.add_patch(plt.Rectangle((x0, y0), w, h, fc=fc, ec='#555555', lw=.7)); a.text(x0 + w / 2, y0 + h * .66, top, ha='center', va='center', fontsize=7, fontweight='bold'); a.text(x0 + w / 2, y0 + h * .28, sub, ha='center', va='center', fontsize=5.5)
 def ar(x0, y0, x1, y1): a.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='->', lw=.7, color='#333333'))
 bx(.15, .86, .7, .12, '3,733', 'autosomal outlier loci'); ar(.5, .86, .5, .80)
-bx(.15, .68, .7, .12, '3,131', 'data filter'); ar(.5, .68, .5, .62)
+bx(.15, .68, .7, .12, '3,131', 'data filter: cutoff and window assessable'); ar(.5, .68, .5, .62)
 bx(.15, .50, .7, .12, '503', 'discovery'); ar(.5, .50, .5, .44)
 bx(.15, .32, .7, .12, '353', 'replicated')
 a.text(.5, .265, 'SuSiE and FINEMAP PIP ' + GE + ' 0.95', ha='center', va='center', fontsize=5.5)
