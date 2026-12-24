@@ -2,8 +2,8 @@
 # run_fig23_varonly_p50.sh: stages that build Fig 2 (variable repeats only) and Fig 3 (candidate cutoffs >= p50) from the finished scans.
 # NOT included (long scan steps, run first with their own environment): 12b/12c scans (scan_sum, scan_sum_anc), the Fig 3 cutoff scan 12e_threshold_window_scan.py (F3_PCT=50) and its ancestry scan, 44d_freeze_cutoff_arm.py, 47_f3tw_chain_inputs.py.
 # Usage: F23_OUT=/path/to/out/ F3_OUT=/path/to/f3tw_chain F3_UNIV=/path/to/pilot/universe_ml2_inputs bash run_fig23_varonly_p50.sh
-# F23_OUT needs a trailing slash. Confirmed rule (both figures): SuSiE repeat PIP > 0.95 and FINEMAP repeat PIP >= 0.95 (14_funnel_varonly.py: F23_FM_PIP, default 0.95).
-# FINEMAP varies run to run, so final counts can move by a few loci (Fig 2: 618 vs 620 on a rerun; Fig 3: 290 in both runs).
+# F23_OUT needs a trailing slash. Confirmed rule (both figures): SuSiE repeat PIP > 0.95, repeat effect given the lead SNP keeps its sign, BH q < 0.05 over the SuSiE passers, and >= 25% of the marginal beta retained (cond_rule.py; env F23_COND_Q, F23_COND_RATIO).
+# All steps are deterministic (FINEMAP is no longer used; 13_finemap.py runs it only with F23_FINEMAP=1).
 set -e
 cd "$(dirname "$0")/fig23"
 export F23_OUT MPLBACKEND=Agg OMP_NUM_THREADS=1
@@ -17,7 +17,7 @@ F23_EXPO=sum python 12d_combine_fig2.py
 F23_EXPO=sum python 12d_combine_fig2_varonly.py
 F23_EXPO=sum python 13_finemap.py
 F23_EXPO=sum python 14_funnel_varonly.py
-# 3. final sets and enrichment backgrounds (SuSiE and FINEMAP both PIP >= 0.95)
+# 3. final sets and enrichment backgrounds (cond_rule.confirm)
 python 20_final_sets.py
 # 4. enrichment of gain and loss loci, vs scored loci ("scored") and vs all 101,019 screened repeats ("all")
 feat() { F23_FINAL="$F23_OUT$2" F23_TABLE="$F23_OUT$3" F23_FEAT="$F23_OUT$1/" F23_FG="$4" F23_BG="$F23_OUT$5" python 16_features.py; }

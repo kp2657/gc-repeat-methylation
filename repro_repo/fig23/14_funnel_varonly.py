@@ -13,14 +13,15 @@ D = U[["bed_idx", "chrom", "start", "end"]].merge(T.drop(columns=["chrom"]), on=
 D["direction"] = np.where(D.sign == 1, "gain", np.where(D.sign == -1, "loss", ""))
 na = D[(D.status != "ok") | (D.n_testable.fillna(0) < 1)].copy()
 na["reason"] = np.where(na.status.isna(), "no_methylation_data", np.where(na.status != "ok", na.status, "no_testable_ancestry"))
-D["detected"] = D.susie_pip_repeat > 0.95; D["confirmed"] = D.detected & (D.finemap_pip_repeat >= FMP)
+D["detected"] = D.susie_pip_repeat > 0.95; from cond_rule import confirm, LABEL
+D["confirmed"], D["cond_q"] = confirm(D)
 keep = D.copy()
 if GAIN: keep = keep[keep.sign == 1]
 steps = [("universe loci", len(U)), ("assessable (window + >=1 testable ancestry)", int(((D.status == "ok") & (D.n_testable >= 1)).sum())),
          ("discovery BH q<0.05", int(D.discovery.fillna(False).sum())), ("replicated", int(D.replicated.fillna(False).sum()))]
 if GAIN: steps.append(("gain direction", int((keep.replicated.fillna(False)).sum())))
 k2 = keep[keep.replicated.fillna(False) & (keep.eta2 >= ETA)]
-steps += [("eta2 >= %.3f" % ETA, len(k2)), ("fine-mapped", int(k2.susie_pip_repeat.notna().sum())), ("Detected (SuSiE PIP>0.95)", int(k2.detected.sum())), ("Confirmed (+FINEMAP PIP>=%.2f)" % FMP, int(k2.confirmed.sum()))]
+steps += [("eta2 >= %.3f" % ETA, len(k2)), ("fine-mapped", int(k2.susie_pip_repeat.notna().sum())), ("Detected (SuSiE PIP>0.95)", int(k2.detected.sum())), ("Confirmed (+lead-SNP conditioning)", int(k2.confirmed.sum()))]
 pd.DataFrame(steps, columns=["step", "n"]).to_csv(OD + "funnel_steps.csv", index=False)
 k2.to_csv(OD + "final_loci.csv", index=False); na.to_csv(OD + "not_assessable.csv", index=False)
 json.dump(dict(steps=steps, eta=ETA, gain_only=GAIN, direction_counts_confirmed=k2[k2.confirmed].direction.value_counts().to_dict(), not_assessable=na.reason.value_counts().to_dict()), open(OD + "funnel.json", "w"), indent=1, default=int)

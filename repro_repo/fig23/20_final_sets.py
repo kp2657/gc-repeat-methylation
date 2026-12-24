@@ -1,6 +1,6 @@
 """20_final_sets.py: writes the final-locus and background files that the enrichment (16_features.py) and composer (46, 18, 19) stages read.
 Env: F23_OUT (out dir). F23_PART = f3 | sum | bg | all (default all).
- f3 : Fig 3 final set = replicated candidates with SuSiE AND FINEMAP repeat PIP >= 0.95  -> finemap_f3tw_final_both095.csv, final_f3tw_gain.csv / _loss.csv (split by sign of the effect)
+ f3 : Fig 3 final set = replicated candidates with SuSiE PIP > 0.95 AND lead-SNP-conditioned effect (cond_rule.confirm)  -> finemap_f3tw_final_both095.csv, final_f3tw_gain.csv / _loss.csv (split by sign of the effect)
  sum: Fig 2 variable-only confirmed loci split by direction (from stage 14_funnel_varonly final_loci.csv) -> final_sumvo_gain.csv / _loss.csv
  bg : enrichment backgrounds -> bg_f3tw_scored.csv (status ok in the Fig 3 table), bg_sum_varonly_scored.csv (all variable loci of the Fig 2 table), bg_all_screened.csv (all screened repeats)"""
 import os, sys, glob, numpy as np, pandas as pd
@@ -11,7 +11,8 @@ if PART in ("f3", "all"):
     T = pd.read_csv(OUT + "fig2_f3tw/locus_table.csv"); F = rd("finemap_f3tw")
     keep = ["bed_idx", "chrom", "sign", "stat", "eta2", "p", "q_disc", "replicated", "cutoff", "n_carriers"]
     M = F.merge(T[keep], on="bed_idx", how="left")
-    M = M[(M.susie_pip_repeat >= PIP) & (M.finemap_pip_repeat >= PIP)].copy(); M["final"] = True
+    from cond_rule import confirm
+    M["confirmed"], M["cond_q"] = confirm(M); M = M[M.confirmed].copy(); M["final"] = True
     M = M.sort_values("bed_idx").reset_index(drop=True)
     M.to_csv(OUT + "finemap_f3tw_final_both095.csv", index=False)
     M[M.sign > 0].to_csv(OUT + "final_f3tw_gain.csv", index=False); M[M.sign < 0].to_csv(OUT + "final_f3tw_loss.csv", index=False)

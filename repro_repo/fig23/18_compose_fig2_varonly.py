@@ -47,7 +47,7 @@ steps = [("{:,}".format(int(st["autosomal repeats"]) if "autosomal repeats" in s
          ("{:,}".format(int(_disc.sum())), "discovery", "methylation vs repeat length, permutation BH q < 0.05"),
          ("{:,}".format(int((_disc & t.replicated.fillna(False).astype(bool)).sum())), "replicated", "same direction in every testable ancestry; meta-analysis BH q < 0.05"),
          ("{:,}".format(_nrep), "eta-squared", "eta-squared >= %.2f (permutation)" % ETA),
-         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and FINEMAP PIP \u2265 0.95")]
+         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE PIP > 0.95; lead-SNP-conditioned effect q < 0.05, \u2265 25% retained")]
 LP.draw_flow(a, steps); let(a, "A", 0.0)
 from matplotlib.patches import FancyBboxPatch, Rectangle
 a.add_patch(Rectangle((0, 2), 42, 15, fc="white", ec="none", zorder=10))
