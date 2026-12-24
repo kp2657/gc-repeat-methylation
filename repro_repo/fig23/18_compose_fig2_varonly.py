@@ -12,8 +12,7 @@ OUT = os.environ["F23_OUT"]; ETA = float(os.environ.get("F23_ETA", "0.05")); F1 
 OD = OUT + "fig_sum_varonly_final/"; EX = OUT + "examples_sum_varonly/"; os.makedirs(EX, exist_ok=True); K = LP.OKI
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "axes.titlesize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "pdf.fonttype": 42})
 ANC = ["afr", "eur", "amr", "eas", "sas"]; ACOL = {"afr": "#0072B2", "eur": "#009E73", "amr": "#CC79A7", "eas": "#56B4E9", "sas": "#555555"}
-st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OUT + "fig_sum_varonly_final/final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum_varonly/locus_table.csv"); en = pd.read_csv(OUT + "feat_sum_varonly_scored/enrichment_INTERNAL.csv")
-lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}); cat = pd.read_csv(F1 + "locus_catalog_features.csv")
+st = pd.read_csv(OD + "funnel_steps.csv").set_index("step").n; fl = pd.read_csv(OUT + "fig_sum_varonly_final/final_loci.csv"); T = pd.read_csv(OUT + "fig2_sum_varonly/locus_table.csv"); lt = pd.read_csv(W + "pilot/universe_ml2_inputs/locus_table_ml2.tsv", sep="\t").rename(columns={"new_index": "bed_idx"}); cat = pd.read_csv(F1 + "locus_catalog_features.csv")
 lt = lt.merge(cat[["LocusId", "GencodeGeneName"]], on="LocusId", how="left").set_index("bed_idx")
 mp = pd.read_csv(OUT + "locus_packed_map.csv"); rowof = dict(zip(mp.bed_idx.values, range(len(mp)))); Lm = np.load(OUT + "len_sum.npy", mmap_mode="r")
 t = T[T.status == "ok"].copy(); rows = np.array([rowof[b] for b in t.bed_idx.astype(int)]); order = np.argsort(rows); sd = np.empty(len(t)); sd[order] = np.nanstd(np.asarray(Lm[rows[order]], dtype=np.float32), axis=1)

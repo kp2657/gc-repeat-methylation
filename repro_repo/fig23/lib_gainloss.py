@@ -47,7 +47,7 @@ def draw(ax, gain_csv, loss_csv, nlab=14, classes=None):
     ax.text(lim * 0.98, ax.get_ylim()[1] * 0.97, "enriched in gain", ha="right", va="top", fontsize=6.5, color="#009E73", fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, fontsize=6, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 1.0), handletextpad=0.2, columnspacing=1.0)
-    ax.set_title("n = %d gain, %d loss loci; black outline: BH q < 0.05" % (round(ng), round(nl)), fontsize=6, loc="left", pad=14)
+    ax.set_title("n = %d gain, %d loss loci; black outline: BH q < 0.05" % (round(ng), round(nl)), fontsize=6, loc="left", pad=26)
     return t
 
 
@@ -74,5 +74,5 @@ def draw2(fig, spec, gain_csv, loss_csv, letters, nlab=10):
     from matplotlib.gridspec import GridSpecFromSubplotSpec
     sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=spec, wspace=0.28)
     for j, (cl, ttl) in enumerate([("Genomic element", "Genomic element"), ("Repeat motif", "Repeat motif")]):
-        ax = fig.add_subplot(sp[j]); draw(ax, gain_csv, loss_csv, nlab=nlab, classes=[cl]); ax.set_title(ttl, fontsize=7, loc="left", pad=14)
+        ax = fig.add_subplot(sp[j]); draw(ax, gain_csv, loss_csv, nlab=nlab, classes=[cl]); ax.set_title(ttl, fontsize=7, loc="left", pad=26)
         ax.text(-0.02, 1.04, letters[j], transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom")

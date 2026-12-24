@@ -24,7 +24,7 @@ c2 = set(f2.loc[f2.confirmed.astype(bool), "bed_idx"].astype(int))
 conf = {d: fin[d] for d in fin}; cb = {d: set(conf[d].bed_idx.astype(int)) for d in conf}
 def m(n): return '{:,}'.format(int(n))
 def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="right")
-fig = plt.figure(figsize=(8.6, 19.2)); gs = GridSpec(5, 1, figure=fig, height_ratios=[1.15, 4.7, 1.0, 1.0, 1.6], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
+fig = plt.figure(figsize=(8.6, 20.6)); gs = GridSpec(5, 1, figure=fig, height_ratios=[1.15, 4.7, 1.35, 1.35, 1.6], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = '\u2265'
 NG, NL = len(fin['gain']), len(fin['loss'])
