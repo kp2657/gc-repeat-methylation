@@ -2,7 +2,7 @@
 
 Universe: 8,858 autosomal loci = Fig 1 variable U outlier (genotyped 101,019-locus numbering).
 Fig 2 = all autosomal variable loci, exposure = sum of allele lengths (repeat units, TRGT a1/a2), gain and loss.
-Fig 3 = locked outlier loci, exposure = long-allele length, gain only.
+Fig 3 ~ locked outlier loci, exposure ~ long-allele length (candidate cutoffs at the p50 of person-maximum lengths), gain and loss.
 
 ## Stage map
 | stage | script | output (out/) |
@@ -25,8 +25,8 @@ Drivers: run_fig2.py (expo sum), run_fig3.py (expo long, gain only, outlier loci
 - Covariates: ancestry strata (permute within), 16 PCs, age, sex. No per-person coverage floor.
 - Permutations adaptive to 10,000 (stop at 10 exceedances), p=(exceed+1)/(nperm+1); discovery BH q<0.05.
 - Replication: IV-meta BH q<0.05 and same sign in every testable ancestry (n>=6), >=1 testable.
-- Fine-mapping +-250 kb, MAF>=1%, L=5; Confirmed = susie PIP>0.95 and FINEMAP PIP>0.5.
-- eta2 cutoff provisional 0.05 (decision pending).
+- Fine-mapping +-250 kb, MAF >= 1%, SuSiE L=5. Confirmed (final rule, 2026-12-24) = SuSiE repeat PIP > 0.95 AND repeat effect given the lead SNP keeps its sign AND BH q < 0.05 AND retained beta fraction >= 0.25 (cond_rule.py, default F23_COND_RATIO 0.25). FINEMAP is no longer used for confirmation. Fig 2 = 622 loci (318 gain, 304 loss); Fig 3 = 300 (119 gain, 181 loss); chrX excluded.
+- eta2 cutoff 0.05 (see run_fig23_varonly_p50.sh).
 
 ## Checks
 - Negative controls (exposure of a shifted locus): calibrated (far shift: 1.0% at p<0.01).
