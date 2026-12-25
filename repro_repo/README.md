@@ -10,10 +10,9 @@ Runs inside an All of Us v9 Workbench VM (long-read haplotagged BAMs and short-r
 0. TRGT 5.1.0 genotyping per person on the BED (trgt_batch.py; outside this repo's stages, see DATA_MAP.md).
 1. A0_parse_trgt.py: VCFs -> allele arrays (loci x persons, bp, -1 missing).
 2. Fig 1: run_fig1.py (see README_FIG1.md for the panel-to-stage table).
-3. Figs 2 and 3: fig23/ (stage map in fig23/README.md); Fig 3 caller and legacy scans are vendored in stages/fig3_caller.
+3. Figs 2 and 3: fig23/ (stage map in fig23/README.md); run with run_fig23_varonly_p50.sh.
 
 ## Known gaps
-- stages/fig3_caller still reads the old 12,034-locus paired length/methylation arrays (paired2_all.pkl); the final Fig 2/3 chain does not.
 - TRGT genotyping is not re-run by this repo; its output arrays are registered inputs (config/config_inputs.py, DATA_MAP.md).
 - Person-level *_INTERNAL files stay in the Workbench. Mask counts < 20 in anything exported.
 

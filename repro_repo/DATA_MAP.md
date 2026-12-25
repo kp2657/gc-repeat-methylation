@@ -3,7 +3,7 @@ Root: workspace bucket, 20261117_AFF3_lrwgs_census/   (written 2026-12-15; updat
 Rule: nothing already used by a locked figure is moved; new data for the 1,651 new loci lives ONLY under pilot/new_methyl/.
 
 ## A. Genotypes and locus calls
-- TRGT 5.1.0 full-cohort genotypes, 89,841 loci x 12,050 persons: parsed arrays on the 16-core app (~/a0_full/a0/a1.npy, a2.npy; copy status: see repro_repo/README). Locus calls: ~/a0_full/locus_calls_final_INTERNAL.csv (screened 89,750; variable 9,395; outlier 2,735; both 743).
+- TRGT 5.1.0 full-cohort genotypes: current arrays are universe_ml2_inputs (101,019 loci x 12,050 persons; see README.md, Data availability). The older 89,841-locus set (a0_full/a0) was deleted 2026-12-25.
 - Old locus set (12,034): pipeline/inputs/trgt_v2/adv12034.trgt.bed
 
 ## B. Methylation, OLD loci (12,034)

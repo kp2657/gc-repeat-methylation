@@ -18,7 +18,7 @@ Fig 3 ~ locked outlier loci, exposure ~ long-allele length (candidate cutoffs at
 | 14 | 14_funnel.py | fig_<expo>_final/ funnel + final loci |
 | 15 | 15_figure.py | fig_<expo>_panels.png/pdf |
 
-Drivers: run_fig2.py (expo sum), run_fig3.py (expo long, gain only, outlier loci); common code in run_fig23_common.py. run_prep.py runs 10, 11, 12a.
+Driver: run_fig23_varonly_p50.sh (final chain); common code in run_fig23_common.py.
 
 ## Rules (interview decisions 2026-12-18)
 - Flank CpGs only; window = contiguous run of >=3 CpGs (gaps >200 bp break), max sum(score)/sqrt(width).
