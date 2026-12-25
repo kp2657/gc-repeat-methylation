@@ -1,3 +1,4 @@
+# SUPERSEDED rule (SuSiE + FINEMAP). Final rule = SuSiE + lead-SNP conditioning, see fig23/cond_rule.py. Not part of run_fig23_varonly_p50.sh.
 #!/usr/bin/env python3
 """Fig 3 stage 43: trace every autosomal repeat locus to one outcome.
 Env: F3_OUT (chain folder: f1cut_per_locus.csv, trgt_read_flag.csv, calls.csv, cand_alleles_INTERNAL.csv),

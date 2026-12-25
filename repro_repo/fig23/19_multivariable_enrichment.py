@@ -1,3 +1,4 @@
+# SUPERSEDED rule (SuSiE + FINEMAP). Final rule = SuSiE + lead-SNP conditioning, see fig23/cond_rule.py. Not part of run_fig23_varonly_p50.sh.
 """Stage 19: multivariable model of what drives Confirmed loci (Fig 2 panel after the enrichment panels).
 Outcome: Confirmed (SuSiE PIP>0.95 and FINEMAP PIP>FM) vs other testable loci. Predictors, nested to handle collinearity:
  fixed: genomic element dummies (baseline intron), CGI overlap, CGI within 1 kb (not overlapping), TSS within 1 kb,

@@ -1,3 +1,4 @@
+# SUPERSEDED rule (SuSiE + FINEMAP). Final rule = SuSiE + lead-SNP conditioning, see fig23/cond_rule.py. Not part of run_fig23_varonly_p50.sh.
 """37_compose_fig3_full.py: composed Fig 3 (called alleles, autosomal outlier loci). Env: F3_OUT (stage 32 outputs), F23_OUT, F3_UNIV (dir with locus_table_ml2.tsv), F23_FIG1_OUT.
 A funnel gain/loss | B AFF3 | C LINGO3 | D overlap with Fig 2 Confirmed | E, F extra example loci (most called alleles among Confirmed, one gain one loss)
 G volcano | H repeat PIP vs lead-SNP PIP | I genomic-element and J motif enrichment (Confirmed gain+loss vs all outlier loci with a window; * BH q < 0.05).

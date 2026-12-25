@@ -23,7 +23,7 @@ def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=
 fig = plt.figure(figsize=(8.6, 17.0)); gs = GridSpec(3, 1, figure=fig, height_ratios=[1.15, 2.6, 2.9], hspace=0.36, left=0.12, right=0.985, top=0.975, bottom=0.06)
 r0 = GridSpecFromSubplotSpec(1, 3, subplot_spec=gs[0], width_ratios=[2.0, 1.05, 1.15], wspace=0.34)
 a = fig.add_subplot(r0[0]); GE = "\u2265"
-lab = ["outlier loci (Fig 1 rule)", "assessable (enough alleles)", GE + "3 outlier alleles", GE + "3 called alleles", "methylation assoc.", "replicated", "SuSiE PIP > 0.95", "+ FINEMAP: Confirmed"]
+lab = ["outlier loci (Fig 1 rule)", "assessable (enough alleles)", GE + "3 outlier alleles", GE + "3 called alleles", "methylation assoc.", "replicated", "SuSiE PIP > 0.95", "+ lead-SNP conditioning: Confirmed"]
 rules = ["Fig 1 rule: longest allele " + GE + "5x p90 or large gap",
          "window and " + GE + "8 common alleles (at or below the locus 90th percentile)",
          "outlier allele = longer than the locus 90th percentile, with methylation data",
@@ -124,6 +124,6 @@ for ri, (dd, letters) in enumerate((("gain", "EFGHIJ"), ("loss", "KLMNOP"))):
     for j, (df_, lb, ttl) in enumerate([(ei, lab_i, "Genomic element, %s" % dd), (el, lab_l, "Repeat motif length, %s" % dd), (em, lab_m, "Repeat motif, %s" % dd)]):
         sp = GridSpecFromSubplotSpec(1, 2, subplot_spec=r2g[j], width_ratios=[1.1, 1], wspace=0.1); axb = fig.add_subplot(sp[0]); axf = fig.add_subplot(sp[1])
         LP.draw_enrichment(axb, axf, df_, lb, np.array([cc_] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, letters[2 * j], -0.02); let(axf, letters[2 * j + 1], -0.05)
-fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
+fig.text(0.12, 0.012, "Confirmed = replicated, SuSiE PIP > 0.95 and lead-SNP conditioning (BH q < 0.05, at least 25% of the marginal effect retained). Background for enrichment: all outlier loci with a window. Counts <= 20 shown as <=20. Autosomes.", fontsize=5.5)
 os.makedirs(O + "/figs", exist_ok=True); fig.text(0.5, 0.9995, ("Per-locus call rule (examples in D show the frozen p5/p95 band)" if PFX == "dyn" else "Frozen p5/p95 band call rule"), ha="center", va="top", fontsize=7, color="#555555")
 os.makedirs(O + "/figs", exist_ok=True); fig.savefig(O + "/figs/fig3_composed_" + TG + "INTERNAL.png", dpi=300); fig.savefig(O + "/figs/fig3_composed_" + TG + "INTERNAL.pdf"); print("saved", ex)

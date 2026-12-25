@@ -1,3 +1,4 @@
+# SUPERSEDED rule (SuSiE + FINEMAP). Final rule = SuSiE + lead-SNP conditioning, see fig23/cond_rule.py. Not part of run_fig23_varonly_p50.sh.
 """17_compose_fig2.py: composed Fig 2 (autosomal, sum of allele lengths). Env: F23_OUT, F23_FIG1_OUT (default ~/fig1_run/out/fig1/), F23_ETA (default 0.05).
 Panels: A funnel | B, C example loci (best eta2 among Confirmed, one up, one down; levels with > 20 persons) | D replication vs eta2
         E volcano (signed sqrt eta2 vs -log10 meta p) | F repeat PIP vs lead-SNP PIP | G |r| lead SNP | H Detected/Confirmed by direction

@@ -13,7 +13,6 @@ Runs inside an All of Us v9 Workbench VM (long-read haplotagged BAMs and short-r
 3. Figs 2 and 3: fig23/ (stage map in fig23/README.md); Fig 3 caller and legacy scans are vendored in stages/fig3_caller.
 
 ## Known gaps
-- README_FIG1.md row 6 (rules stage) still quotes counts from an earlier screen (3,522 variable, 2,735 outlier); the final Fig 1 counts are in the Status section above.
 - stages/fig3_caller still reads the old 12,034-locus paired length/methylation arrays (paired2_all.pkl); the final Fig 2/3 chain does not.
 - TRGT genotyping is not re-run by this repo; its output arrays are registered inputs (config/config_inputs.py, DATA_MAP.md).
 - Person-level *_INTERNAL files stay in the Workbench. Mask counts < 20 in anything exported.

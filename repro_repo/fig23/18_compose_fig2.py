@@ -36,7 +36,7 @@ def let(ax, s, dx=-0.02): ax.text(dx, 1.04, s, transform=ax.transAxes, fontsize=
 # A flowchart
 a = fig.add_subplot(r0[0]); keys = [("universe loci", "autosomal repeats", "variable or outlier in Fig 1 (autosomes)"), ("assessable (window + >=1 testable ancestry)", "assessable", "shared window rule (>= 3 CpGs, gaps > 200 bp break); >= 1 testable ancestry"),
     ("discovery BH q<0.05", "discovery", "length-methylation scan, permutation p, BH q < 0.05"), ("replicated", "replicated", "same sign in every testable ancestry; inverse-variance meta BH q < 0.05"),
-    ("eta2 >= %.3f" % ETA, "eta2 >= %.2f" % ETA, "eta-squared >= %.2f (permutation)" % ETA), ("Detected (SuSiE PIP>0.95)", "Detected", "SuSiE repeat PIP > 0.95 (+-250 kb, MAF >= 1%, L = 5)"), ("Confirmed (+FINEMAP PIP>0.5)", "Confirmed", "FINEMAP repeat PIP > 0.5 as well")]
+    ("eta2 >= %.3f" % ETA, "eta2 >= %.2f" % ETA, "eta-squared >= %.2f (permutation)" % ETA), ("Detected (SuSiE PIP>0.95)", "Detected", "SuSiE repeat PIP > 0.95 (+-250 kb, MAF >= 1%, L = 5)"), ("Confirmed (+lead-SNP conditioning)", "Confirmed", "repeat effect keeps its sign given the lead SNP, BH q < 0.05, at least 25% retained")]
 steps = []
 for k, lab, rule in keys:
     kk = [x for x in st.index if x.startswith(k.split(" (")[0].split(" >=")[0]) ]
@@ -47,7 +47,7 @@ steps = [("{:,}".format(int(st["autosomal repeats"]) if "autosomal repeats" in s
          ("{:,}".format(_n_test), "testable", "window with >= 3 CpGs; >= 1 testable ancestry"),
          ("{:,}".format(int(_d2.sum())), "discovery", "methylation vs repeat length, permutation BH q < 0.05 and eta-squared >= %.2f" % ETA),
          ("{:,}".format(_nrep), "replicated", "same direction in every testable ancestry; meta-analysis BH q < 0.05"),
-         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and FINEMAP PIP > 0.95")]
+         ("{:,}".format(_nconf), "Confirmed", "fine-mapped: SuSiE repeat PIP > 0.95 and lead-SNP conditioning (BH q < 0.05, at least 25% of the marginal effect retained)")]
 LP.draw_flow(a, steps); let(a, "A", 0.0)
 # B meta volcano
 b = fig.add_subplot(r0[1]); gx = t.slope.clip(-LIM, LIM); y = t.meta_z.abs().clip(lower=0.1)
@@ -85,7 +85,7 @@ for j, (df_, lb, ttl, l1, l2) in enumerate([(ei, lab_i, "Genomic element", "F", 
     LP.draw_enrichment(axb, axf, df_, lb, np.array([K["blue"]] * len(df_)), fs=6.5); axb.set_title(ttl, fontsize=7, loc="left", pad=4); let(axb, l1, -0.02); let(axf, l2, -0.05)
 from matplotlib.lines import Line2D; from matplotlib.patches import Patch
 fig.legend(handles=[Patch(fc="#999999", label="other tested loci"), Patch(fc=K["blue"], label="Confirmed (%s)" % "{:,}".format(len(conf))), Line2D([], [], marker="o", color="#444444", mfc=K["blue"], ls="", label="Confirmed vs other tested"), Line2D([], [], marker="o", color="#444444", mfc="white", ls="", label="open: BH q >= 0.05")], loc="lower center", ncol=4, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 0.012))
-fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and FINEMAP PIP > 0.95. Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
+fig.text(0.07, 0.003, "Confirmed = replicated, eta2 >= %.2f, SuSiE PIP > 0.95 and lead-SNP conditioning (BH q < 0.05, at least 25% of the marginal effect retained). Example levels with <= 20 persons are not shown. Autosomes." % ETA, fontsize=5.5)
 
 
 fig.savefig(OD + "fig2_composed.png", dpi=300); fig.savefig(OD + "fig2_composed.pdf"); print("saved", [int(e.bed_idx) for e in exs])

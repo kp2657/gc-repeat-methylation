@@ -1,3 +1,4 @@
+# SUPERSEDED rule (SuSiE + FINEMAP). Final rule = SuSiE + lead-SNP conditioning, see fig23/cond_rule.py. Not part of run_fig23_varonly_p50.sh.
 """Stage 35: compose Fig 3 from the called-allele chain. A funnel (gain/loss), B/C AFF3 and LINGO3 example alleles, D overlap with the Fig 2 Confirmed set.
 Also prints pooled BH (gain+loss, one table) next to the per-direction counts. Env: F3_OUT (stage 32 outputs), F23_OUT, F3_FIG."""
 import os, glob, numpy as np, pandas as pd, matplotlib
