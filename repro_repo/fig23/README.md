@@ -35,3 +35,12 @@ Driver: run_fig23_varonly_p50.sh (final chain); common code in run_fig23_common.
 
 ## Environment
 Workers set OMP/OPENBLAS/MKL threads=1. Env vars: F23_OUT, F23_EXPO, F23_MAXPERM, F23_WORKERS, F23_ONLY, F23_SHIFT, F23_OUTLIER_ONLY, F23_ETA, F23_GAIN_ONLY.
+
+## Stage unit tests (2026-12-26, scratch only, pushed scripts, compared with the locked outputs)
+- 10: locus_packed_map.csv identical (8,858 loci). 11: persons_analysis.csv and len_long/short/sum.npy identical. 11b: pcs.npy identical.
+- 12a: one chunk (new2_chr22, 121 loci x 204 CpGs x 11,757 persons) identical. 12b (new2_chr22) and 12c (exposures sum and f3tw) identical. 12d (f3tw, from the locked 12b/12c files) identical.
+- 12d_varonly and 14_funnel_varonly (exposure sum, from the locked 12b/12c/13 files): locus table, eta2 curve, summary, funnel and final loci identical (622 confirmed: 318 gain, 304 loss).
+- 18_compose_fig2_varonly: PNG byte-identical; PDF differs only in the embedded /CreationDate (7 bytes).
+- 13: SuSiE on 3 loci identical. 12e (new2_chr22, F3_NCUT=25, F3_PCT=50; the default NCUT=15 does not reproduce).
+- Not unit-tested: 15_figure (not in the final chain), 16, 20, and the whole chain in one run. README_FIG3.md lists the Fig 3 stage checks.
+- Settings that matter for Fig 3: F3_PCT=50, F3_NCUT=25 (12e), F3_MINA as set in run_fig3_scan.py.

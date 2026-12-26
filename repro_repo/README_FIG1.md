@@ -12,7 +12,7 @@ Run: python3 run_fig1.py  (add --dry to print the commands). No path arguments; 
 See stages/VERIFICATION.md for pass/hold status. Not in the chain: 03j (superseded), run_all.sh and fig1_rules.py (old rule, on hold).
 
 ## 2026-12-18 LOCK (c): new-design Figure 1 (v8)
-- Official figure = stage 03p_fig1_sketch.py (driver stage 03p; replaces 03l). Output fig1_main_outlier_repeats.png md5 0a00f56745f64742debc1641a6e5b51f, .pdf md5 073fe8570436e569e1e76cc606d690ab.
+- Official figure = stage 03p_fig1_sketch.py (driver stage 03p; replaces 03l). Output fig1_main_outlier_repeats.png (md5 superseded: the final lock is bb47bde96de7bb0011d2cb1507e38851, see below).
 - Universe: 101,019 genotyped loci (funnel: catalog 5,660,978 -> GC-rich 205,173 -> mappable + canonical motif length >= 2 -> genotypable), inputs registered in config/config_inputs.py (pilot/universe_ml2_inputs). Screened 101,015; variable 5,618; outlier 3,847; overlap 357.
 - Two consecutive runs of run_fig1.py --from 03p gave byte-identical PNGs. A full run from 00a under the new config is still to be done.
 - Known unregistered input: 03p reads robust_spread_per_locus_2026-12-16.csv by hard-coded path (to be moved into config).
@@ -20,3 +20,9 @@ See stages/VERIFICATION.md for pass/hold status. Not in the chain: 03j (supersed
 
 ## RE-LOCK 2026-12-18 (spread-input fix)
 Panel F previously read a stale spread file in the old locus numbering. Stage 02d now computes it on the 101,019-locus universe. Official PNG md5 bb47bde96de7bb0011d2cb1507e38851 (reproduced byte-identically on a second run; PDF bytes differ run to run, PNG is the anchor). Previous lock (0a00f567...) superseded.
+
+## Stage unit tests (2026-12-26, scratch only, pushed scripts)
+- 00a: screen BED rebuilt from the registered locus table, all 101,019 rows, byte-identical (md5 6638c944).
+- 00r: run on a systematic subset (every 34th locus, 2,972 loci); all columns identical to the matching rows of the locked screen_all_robust2.csv except bed_idx (renumbered by the subsetting). 167 variable and 686 outlier loci, every row agrees.
+- 03p onward: two consecutive runs of run_fig1.py --from 03p were byte-identical (PNG).
+- Not separately tested: 00yr2, 02, 02b2, 02c, 02d, 03k.
