@@ -8,5 +8,5 @@ Settings that were NOT recorded before and are now fixed in the driver:
 - 32 allele caller: F3_MINCOV=10, F3_MINREADS=1, F3_CUT=f1cut_per_locus.csv, F3_EXCLUDE=trgt_read_flag.csv.
   The common-cloud and candidate files split rows differently from the locked copies, but 44c pools them: the pooled alleles and the resulting len_f3mx.npy are identical.
 
-Checked against the locked outputs in scratch (one chunk or one stage at a time): 28 (loci and windows; the locked windows file stores w_start/w_end as floats, values identical), 29, 31b, 29b (all identical), 12b, 12c, 12e (new2_chr22), 13 (3 loci), 30 (2 persons), 31 (200 persons, per-person allele tables identical), 31c (all 3,689 loci, 306 flagged, identical), 32 + 44c (all loci), 44d, 47.
-Not checked: 12c for exposure f3tw, 12d, and the whole chain in one run.
+Checked against the locked outputs in scratch (one chunk or one stage at a time): 28 (loci and windows; the locked windows file stores w_start/w_end as floats, values identical), 29, 31b, 29b (all identical), 12b, 12c, 12e (new2_chr22), 13 (3 loci), 30 (2 persons), 31 (200 persons, per-person allele tables identical), 31c (all 3,689 loci, 306 flagged, identical), 12c for exposure f3tw (new2_chr22, identical), 12d for f3tw (run from the locked 12b and 12c outputs: locus table, eta2 curve and summary identical), 32 + 44c (all loci), 44d, 47.
+Not checked: the whole chain in one run (12d was tested from the locked 12c files, not a fresh 12c rerun over all chunks).
