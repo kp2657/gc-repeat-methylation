@@ -42,5 +42,5 @@ Workers set OMP/OPENBLAS/MKL threads=1. Env vars: F23_OUT, F23_EXPO, F23_MAXPERM
 - 12d_varonly and 14_funnel_varonly (exposure sum, from the locked 12b/12c/13 files): locus table, eta2 curve, summary, funnel and final loci identical (622 confirmed: 318 gain, 304 loss).
 - 18_compose_fig2_varonly: PNG byte-identical; PDF differs only in the embedded /CreationDate (7 bytes).
 - 13: SuSiE on 3 loci identical. 12e (new2_chr22, F3_NCUT=25, F3_PCT=50; the default NCUT=15 does not reproduce).
-- Not unit-tested: 15_figure (not in the final chain), 16, 20, and the whole chain in one run. README_FIG3.md lists the Fig 3 stage checks.
+- Verified later the same day: stage 16 (8 runs, all 16 outputs identical), stage 20 (all 8 outputs identical), 12a on a second chunk (new1_chr21), 12b and 12c on old_chr21 and new1_chr21 (identical), 12e on old_chr21 and new1_chr21 (new1 identical; old differs at floating-point noise, max 1.8e-15), Fig 3 composer 46 (PNG byte-identical; PDF differs only by the creation date). Not unit-tested: 15_figure (not in the final chain) and the whole chain in one run. README_FIG3.md lists the Fig 3 stage checks.
 - Settings that matter for Fig 3: F3_PCT=50, F3_NCUT=25 (12e), F3_MINA as set in run_fig3_scan.py.
