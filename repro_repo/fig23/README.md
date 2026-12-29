@@ -53,4 +53,4 @@ Scratch run of the pushed scripts (no locked file written), compared with the lo
 - 12e (f3tw, F3_PCT=50, F3_NCUT=25): 66 chunks, all columns identical except stat; 62 of 66 chunk files differ in stat only (max 1.6e-3; 2 of 3,733 rows differ by more than 1e-9). diff and n_hi identical.
 - 12d from the fresh files: Fig 2 (sum and varonly) locus_table, eta2_curve, summary.json identical; Fig 3 (f3tw) eta2_curve and summary.json identical, locus_table differs in stat only (max 1.6e-3).
 - 13 (SuSiE, sum, F23_LIMIT=43): 43 loci, all fields identical to locked except secs (run time).
-- 12a one large chunk each: new1_chr20 and new2_chr18 arrays (bed_idx, pos, intract, M, persons) identical to locked.
+- 12a one large chunk each: new1_chr20, new2_chr18 and old_chr18 arrays (bed_idx, pos, intract, M, persons) identical to locked (old_chr18 is IO-bound; F23_WORKERS=1 was used).
