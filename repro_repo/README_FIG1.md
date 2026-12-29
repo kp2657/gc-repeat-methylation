@@ -26,3 +26,8 @@ Panel F previously read a stale spread file in the old locus numbering. Stage 02
 - 00r: run on a systematic subset (every 34th locus, 2,972 loci); all columns identical to the matching rows of the locked screen_all_robust2.csv except bed_idx (renumbered by the subsetting). 167 variable and 686 outlier loci, every row agrees.
 - 03p onward: two consecutive runs of run_fig1.py --from 03p were byte-identical (PNG).
 - Also verified in scratch (2026-12-26): 00yr2 (byte-identical, 5,618 variable / 3,847 outlier), 02b2, 02c, 02d (all byte-identical), 03k (PNG byte-identical, 1,033,428 bytes). Not separately tested: 02 (not run on its own), the full-cohort 00r run (00r checked on an every-34th-locus subset), and anything from raw reads.
+
+## Verification addendum (2026-12-29)
+
+- 02 (promoter/island): rerun in scratch; locus_promoter_island.csv rewritten and byte-identical to locked.
+- 00r on a second subset (offset 17, every 34th locus, 2,971 loci): all columns identical to the locked screen_all_robust2.csv rows except bed_idx (renumbered in a subset).

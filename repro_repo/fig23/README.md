@@ -44,3 +44,13 @@ Workers set OMP/OPENBLAS/MKL threads=1. Env vars: F23_OUT, F23_EXPO, F23_MAXPERM
 - 13: SuSiE on 3 loci identical. 12e (new2_chr22, F3_NCUT=25, F3_PCT=50; the default NCUT=15 does not reproduce).
 - Verified later the same day: stage 16 (8 runs, all 16 outputs identical), stage 20 (all 8 outputs identical), 12a on a second chunk (new1_chr21), 12b and 12c on old_chr21 and new1_chr21 (identical), 12e on old_chr21 and new1_chr21 (new1 identical; old differs at floating-point noise, max 1.8e-15), Fig 3 composer 46 (PNG byte-identical; PDF differs only by the creation date). Not unit-tested: 15_figure (not in the final chain) and the whole chain in one run. README_FIG3.md lists the Fig 3 stage checks.
 - Settings that matter for Fig 3: F3_PCT=50, F3_NCUT=25 (12e), F3_MINA as set in run_fig3_scan.py.
+
+## Verification, fresh run of 12b/12c/12e over all 66 chunks (2026-12-29)
+
+Scratch run of the pushed scripts (no locked file written), compared with the locked outputs:
+
+- 12b (sum), 12c (sum), 12c (f3tw): all 66 chunk tables identical to locked.
+- 12e (f3tw, F3_PCT=50, F3_NCUT=25): 66 chunks, all columns identical except stat; 62 of 66 chunk files differ in stat only (max 1.6e-3; 2 of 3,733 rows differ by more than 1e-9). diff and n_hi identical.
+- 12d from the fresh files: Fig 2 (sum and varonly) locus_table, eta2_curve, summary.json identical; Fig 3 (f3tw) eta2_curve and summary.json identical, locus_table differs in stat only (max 1.6e-3).
+- 13 (SuSiE, sum, F23_LIMIT=43): 43 loci, all fields identical to locked except secs (run time).
+- 12a one large chunk each: new1_chr20 and new2_chr18 arrays (bed_idx, pos, intract, M, persons) identical to locked.
