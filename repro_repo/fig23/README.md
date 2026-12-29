@@ -54,3 +54,7 @@ Scratch run of the pushed scripts (no locked file written), compared with the lo
 - 12d from the fresh files: Fig 2 (sum and varonly) locus_table, eta2_curve, summary.json identical; Fig 3 (f3tw) eta2_curve and summary.json identical, locus_table differs in stat only (max 1.6e-3).
 - 13 (SuSiE, sum, F23_LIMIT=43): 43 loci, all fields identical to locked except secs (run time).
 - 12a one large chunk each: new1_chr20, new2_chr18 and old_chr18 arrays (bed_idx, pos, intract, M, persons) identical to locked (old_chr18 is IO-bound; F23_WORKERS=1 was used).
+
+### 12e stat difference explained (2026-12-29)
+
+The only fresh-vs-locked difference in 12e (stat, max 1.6e-3 in 2 of 3,733 rows) is the BLAS thread count. Rerunning chunk new2_chr16 with OMP_NUM_THREADS=1 reproduces the fresh run exactly (max diff 0) and differs from the locked file by 1.6e-3; the same run with default threads reproduces the locked file exactly (max diff 0). Window, cutoff, p, exceed, eta2 are unaffected. Summation order only; set OMP_NUM_THREADS to match if bit-for-bit stat is wanted (locked run: default threads).
