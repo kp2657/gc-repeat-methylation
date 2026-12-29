@@ -11,3 +11,7 @@ logs/
 __pycache__/
 *.log
 *.partial
+
+# approved composed figure panels for the Pages walkthrough only
+!docs/img/
+!docs/img/*.png
