@@ -25,9 +25,8 @@ for l in meta:
     if s0.sum() == 0 or s1.sum() == 0: continue
     delta = float(np.average(bb[s1, 4], weights=w[s1]) - np.average(bb[s0, 4], weights=w[s0]))
     tot = sum(c_ for _, c_ in l["counts"]); pop_beyond = sum(c_ for x_, c_ in l["counts"] if x_ >= co) / tot
-    # shown on the site: a clear outlier tail = a minority (<= 10%) of all alleles lie at or beyond the cutoff,
-    # mean methylation there differs from the shorter alleles by >= 0.3, in the direction of the Fig 3 call
-    selected = bool(pop_beyond <= 0.10 and abs(delta) >= 0.30 and (delta > 0) == (l["direction"] == "gain"))
+    # shown on the site: every Fig 3 locus with allele data whose binned methylation difference agrees with the call and is at least 0.10
+    selected = bool(abs(delta) >= 0.10 and (delta > 0) == (l["direction"] == "gain"))
     out.append(dict(delta=round(delta, 3), share_all_alleles_beyond=round(pop_beyond, 3), selected=selected, bed_idx=l["bed_idx"], locus=l["locus"], chrom=l["chrom"], start=l["start"], end=l["end"], direction=l["direction"], cutoff_bp=co, motif=l["motif"], n_alleles=int(n), bins=bins))
 json.dump(dict(columns=["n", "len_min", "len_max", "len_median", "m_mean", "m_p10", "m_p90", "share_beyond_cutoff"], n_loci=len(out), loci=out),
           open(os.path.join(OUT, "fig3_bins.json"), "w"), separators=(",", ":"))

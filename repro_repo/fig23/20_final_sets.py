@@ -17,6 +17,11 @@ if PART in ("f3", "all"):
     if MINEFF > 0:
         dl = pd.read_csv(os.environ["F3_OUT"].rstrip("/") + "/f3tw_all_delta.csv").set_index("bed_idx").delta
         M["delta"] = M.bed_idx.map(dl); M = M[(M.delta.abs() >= MINEFF) & (np.sign(M.delta) == np.sign(M.sign))].copy()
+    if os.environ.get("F3_ABOVE_MODE", "0") == "1":  # cutoff must lie above the locus mode of person-max allele length (exposed group cannot be the typical allele)
+        L = np.load(OUT + "len_f3mx.npy", mmap_mode="r"); mpm = pd.read_csv(OUT + "locus_packed_map.csv"); rw = {int(b): i for i, b in enumerate(mpm.bed_idx)}
+        def modal(b):
+            v = np.asarray(L[rw[int(b)]], dtype=np.float32); v = np.round(v[np.isfinite(v)]); u, c = np.unique(v, return_counts=True); return u[c.argmax()] if len(u) else np.nan
+        M["mode_len"] = M.bed_idx.map(modal); M = M[M.cutoff > M.mode_len].copy()
     M = M.sort_values("bed_idx").reset_index(drop=True)
     M.to_csv(OUT + "finemap_f3tw_final_both095.csv", index=False)
     M[M.sign > 0].to_csv(OUT + "final_f3tw_gain.csv", index=False); M[M.sign < 0].to_csv(OUT + "final_f3tw_loss.csv", index=False)
