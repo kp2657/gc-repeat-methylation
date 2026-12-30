@@ -13,12 +13,12 @@ for b, l in B.items():
     lo = cl[cl.len_bp / mot < cutu].assign(g=0); hi = cd.assign(g=1)
     a = pd.concat([lo, hi]); a = a.assign(u=a.len_bp / mot); a = a[a.u > 0]
     if len(a) < 2: continue
-    ed = np.unique(np.concatenate([np.exp(np.linspace(np.log(a.u.min()), np.log(cutu), 7)), np.exp(np.linspace(np.log(cutu), np.log(a.u.max()) + 1e-6, 7))]))
+    lo_e = np.exp(np.linspace(np.log(a.u.min()), np.log(cutu), 7)); lo_e[-1] = cutu; hi_e = np.exp(np.linspace(np.log(cutu), np.log(a.u.max()) + 1e-6, 7)); hi_e[0] = cutu; ed = np.unique(np.concatenate([lo_e, hi_e]))  # edge at the cutoff exactly
     bins = []
     for k in range(len(ed) - 1):
         d = a[(a.u >= ed[k]) & (a.u < ed[k + 1])]
         if len(d) < 1: continue
-        bins.append([round(float(np.sqrt(ed[k] * ed[k + 1])), 2), round(float(d.m.median()), 2), int(len(d)), int(d.g.mean() > .5)])
+        bins.append([round(float(np.sqrt(ed[k] * ed[k + 1])), 2), round(float(d.m.median()), 2), int(len(d)), int(np.sqrt(ed[k] * ed[k + 1]) >= cutu)])
     out[str(b)] = dict(k=round(cutu, 2), b=bins)
 json.dump(out, open(os.path.join(os.environ["SITE_OUT"], "fig3_dotbins.json"), "w"), separators=(",", ":"))
 print(len(out), "loci", sum(len(v["b"]) for v in out.values()), "bins")

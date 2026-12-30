@@ -122,12 +122,12 @@ for j, (bi, nm, d) in enumerate(ex):
     cutu = float(_fe.set_index('bed_idx').loc[bi, 'cutoff']) / mot; lo_ = cl[cl.len_bp / mot < cutu]; edx = np.logspace(np.log10(max(1, min(cl.len_bp.min(), cl_c.len_bp.min()) / mot * .9)), np.log10(max(cl.len_bp.max(), cl_c.len_bp.max()) / mot * 1.1), 36); edy = np.linspace(0, 1, 26)
     _hi = cl_c.copy(); _hi['u'] = _hi.len_bp / mot; _lo = cl[cl.len_bp / mot < cutu]
     _lo = _lo.assign(u=_lo.len_bp / mot); _hi = _hi.assign(u=_hi.len_bp / mot); _a = pd.concat([_lo.assign(g=0), _hi.assign(g=1)])
-    _ed = np.unique(np.concatenate([np.exp(np.linspace(np.log(_a.u.min()), np.log(cutu), 7)), np.exp(np.linspace(np.log(cutu), np.log(_a.u.max()) + 1e-6, 7))]))
+    _lo_e = np.exp(np.linspace(np.log(_a.u.min()), np.log(cutu), 7)); _lo_e[-1] = cutu; _hi_e = np.exp(np.linspace(np.log(cutu), np.log(_a.u.max()) + 1e-6, 7)); _hi_e[0] = cutu; _ed = np.unique(np.concatenate([_lo_e, _hi_e]))  # edge at the cutoff exactly, so alleles at the cutoff fall in the upper bin
     for _k in range(len(_ed) - 1):
         _d = _a[(_a.u >= _ed[_k]) & (_a.u < _ed[_k + 1])]
         if len(_d) < 1: continue
         _xc = np.sqrt(_ed[_k] * _ed[_k + 1]); _my = _d.m.median()
-        s_.scatter(_xc, _my, s=6 + 6 * np.sqrt(len(_d)), color=(col if _d.g.mean() > .5 else '#888888'), alpha=.8, edgecolor='k', linewidth=.3, zorder=3)
+        s_.scatter(_xc, _my, s=6 + 6 * np.sqrt(len(_d)), color=(col if _xc >= cutu else '#888888'), alpha=.8, edgecolor='k', linewidth=.3, zorder=3)
         s_.text(_xc, min(_my + .08, 1.1), str(len(_d)), fontsize=4.5, ha='center')
     s_.set_xscale('log'); s_.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); s_.axvline(cutu, color='k', ls='--', lw=.6); s_.set_ylim(-.05, 1.18)
     _srt = _a.sort_values('u').reset_index(drop=True)
