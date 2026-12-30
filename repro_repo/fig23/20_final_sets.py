@@ -13,6 +13,10 @@ if PART in ("f3", "all"):
     M = F.merge(T[keep], on="bed_idx", how="left")
     from cond_rule import confirm
     M["confirmed"], M["cond_q"] = confirm(M); M = M[M.confirmed].copy(); M["final"] = True
+    MINEFF = float(os.environ.get("F3_MIN_EFFECT", 0))  # effect floor: |mean window methylation of exposed minus unexposed persons| >= MINEFF, same direction as the call (0 = off)
+    if MINEFF > 0:
+        dl = pd.read_csv(os.environ["F3_OUT"].rstrip("/") + "/f3tw_all_delta.csv").set_index("bed_idx").delta
+        M["delta"] = M.bed_idx.map(dl); M = M[(M.delta.abs() >= MINEFF) & (np.sign(M.delta) == np.sign(M.sign))].copy()
     M = M.sort_values("bed_idx").reset_index(drop=True)
     M.to_csv(OUT + "finemap_f3tw_final_both095.csv", index=False)
     M[M.sign > 0].to_csv(OUT + "final_f3tw_gain.csv", index=False); M[M.sign < 0].to_csv(OUT + "final_f3tw_loss.csv", index=False)

@@ -12,10 +12,10 @@ SRC = os.environ.get("F23_SRC", "/home/jupyter/workspace/workspace-outputs/20261
 sys.path.insert(0, SRC)
 B = importlib.import_module("12b_methylation_scan")
 OUT, SD, MAXPERM, RSTOP, MINW = B.OUT, B.SD, B.MAXPERM, B.RSTOP, B.MINW
-BATCH = 200; NCUT = int(os.environ.get("F3_NCUT", 15)); MINA = int(os.environ.get("F3_MINA", 3))
+BATCH = 200; NCUT = int(os.environ.get("F3_NCUT", 15)); MINA = int(os.environ.get("F3_MINA", 3)); MAXFRAC = float(os.environ.get("F3_MAXFRAC", 1.0))  # new rule: F3_MAXFRAC=0.10 keeps cutoffs in the tail (at most 10% of persons exposed; ties at the common length cannot qualify)
 def cutoffs(v):
     p90 = np.percentile(v, float(os.environ.get("F3_PCT", 90))); u = np.unique(v[v >= p90])
-    u = np.array([x for x in u if (v >= x).sum() >= MINA and (v < x).sum() >= MINA])
+    u = np.array([x for x in u if (v >= x).sum() >= MINA and (v < x).sum() >= MINA and (v >= x).sum() <= MAXFRAC * len(v)])
     if len(u) > NCUT: u = u[np.unique(np.round(np.linspace(0, len(u) - 1, NCUT)).astype(int))]
     return u
 def job(args):
