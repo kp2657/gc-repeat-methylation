@@ -42,7 +42,7 @@ STEPS = [
  ("32", F3 + "32_call_alleles.py", dict(F3_OUT=FULL, F3_WIN=HP + "windows_long.csv", F3_MINCOV="10", F3_MINREADS="1", F3_CUT=FULL + "f1cut_per_locus.csv", F3_EXCLUDE=FULL + "trgt_read_flag.csv"), [FULL + "cand_alleles_INTERNAL.csv", FULL + "common_cloud_INTERNAL.csv"]),
  ("44c", F3 + "44c_person_max_length.py", dict(F3_OUT=FULL), [OUT + "len_f3mx.npy"]),
 ]
-STEPS += chunk_steps("12e_threshold_window_scan.py", dict(F3_PCT="50", F3_NCUT="25", F23_SRC=F23), dict(F23_EXPO="f3tw", F23_OUTLIER_ONLY="1"), "12e")
+STEPS += chunk_steps("12e_threshold_window_scan.py", dict(F3_PCT="50", F3_NCUT="25", F3_MINA="20", F3_MAXFRAC="1.0", F23_SRC=F23), dict(F23_EXPO="f3tw", F23_OUTLIER_ONLY="1"), "12e")
 STEPS += [("44d", F3 + "44d_freeze_cutoff_arm.py", dict(), [OUT + "len_f3tw.npy"]),
           ("47", F3 + "47_f3tw_chain_inputs.py", dict(F3_OUT=CH), [CH + "windows_f3tw.csv"])]
 def main():

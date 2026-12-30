@@ -18,7 +18,7 @@ F23_EXPO=sum python 12d_combine_fig2_varonly.py
 F23_EXPO=sum python 13_finemap.py
 F23_EXPO=sum python 14_funnel_varonly.py
 # 3. final sets and enrichment backgrounds (cond_rule.confirm)
-python 20_final_sets.py
+F3_MIN_EFFECT=0.10 F3_ABOVE_MODE=1 python 20_final_sets.py
 # 4. enrichment of gain and loss loci, vs scored loci ("scored") and vs all 101,019 screened repeats ("all")
 feat() { F23_FINAL="$F23_OUT$2" F23_TABLE="$F23_OUT$3" F23_FEAT="$F23_OUT$1/" F23_FG="$4" F23_BG="$F23_OUT$5" python 16_features.py; }
 for d in gain loss; do
