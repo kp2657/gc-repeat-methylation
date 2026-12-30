@@ -39,6 +39,10 @@ details{margin-top:60px;border-top:1px solid var(--line);padding-top:16px}summar
 <p class="mute">Alleles are grouped by repeat length in motif units (log scale), below and above the cutoff found by a scan (dashed line). Each dot is a length group, placed at its median methylation, sized by the number of alleles, which is printed above it. Grey groups are shorter than the cutoff; coloured groups are at or beyond it. Common alleles are a sample. Below, the same alleles are sorted by length and divided into equal groups of at least 20; each bar is a group.</p>
 <div class="tiles" id="t2"></div></section>
 
+<section class="fade" id="s2b"><h2>Repeats that gain and lose methylation sit in different places</h2>
+<p>The two directions are not mirror images. In both analyses, repeats where longer alleles carry <b style="color:var(--g)">more</b> methylation are enriched near CpG islands and transcription start sites and have long motifs. Repeats where longer alleles carry <b style="color:var(--l)">less</b> methylation are not enriched near CpG islands and are depleted near transcription start sites. In the outlier set, loss repeats are also enriched in introns and have A/T-rich motifs.</p>
+<p>Each point is an odds ratio against the comparison set named above each panel; bars are 95% confidence intervals. Filled points have a false discovery rate below 0.05.</p>
+<div id="enr"></div></section>
 <section class="fade" id="s3"><h2>The same direction in each ancestry group</h2>
 <p>The same relationship was checked within each inferred genetic ancestry group (AFR, EUR, AMR, EAS, SAS). Two repeats are shown, one for each direction. Points are mean methylation for groups of at least 20 people; bars are standard errors; panels for a repeat share axes.</p>
 <div id="anc"></div></section>
@@ -106,4 +110,28 @@ g.levels.forEach(function(a){el(s,"line",{x1:X(a[0]),x2:X(a[0]),y1:Y(a[1]-a[2]),
 el(s,"text",{x:left+(5*(pw+gap)-gap)/2,y:176,"text-anchor":"middle"},"total repeat units")})}
 function go(){wall();picker("p1","t1",F2,"curve",curve);picker("p2","t2",F3,"strip",function(l){scatter(l);strip(l)});ancestry()}
 })();
+</script><script>
+(function(){
+var NS="http://www.w3.org/2000/svg";
+function el(p,t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e}
+fetch("data/fig3_enrichment.json").then(function(r){return r.json()}).then(function(D){
+var host=document.getElementById("enr");host.innerHTML="";
+D.panels.forEach(function(pn){
+var rows=pn.rows,W=680,rh=34,top=58,left=190,pw=W-left-20,H=top+rows.length*rh+44;
+var t=document.createElement("p");t.style.cssText="margin:18px 0 0;font-weight:600";t.textContent=pn.title;host.appendChild(t);
+var s=el(host,"svg",{viewBox:"0 0 "+W+" "+H,width:"100%",style:"max-width:720px;font-size:12px"});
+var lo=Math.log(0.04),hi=Math.log(16);
+function X(v){return left+(Math.log(Math.max(0.04,Math.min(16,v)))-lo)/(hi-lo)*pw}
+[0.1,0.25,0.5,1,2,4,8].forEach(function(t){el(s,"line",{x1:X(t),x2:X(t),y1:top-6,y2:top+rows.length*rh,stroke:t==1?"#1c2128":"#e6e8ec"});el(s,"text",{x:X(t),y:top+rows.length*rh+16,"text-anchor":"middle",fill:"#6b7380"},String(t))});
+el(s,"text",{x:left+pw/2,y:H-6,"text-anchor":"middle",fill:"#6b7380"},"odds ratio (log scale)");
+el(s,"circle",{cx:left+10,cy:20,r:4,fill:"#009E73"});el(s,"text",{x:left+20,y:24,fill:"#1c2128"},"more methylated ("+pn.n_gain+" repeats)");
+el(s,"circle",{cx:left+250,cy:20,r:4,fill:"#CC79A7"});el(s,"text",{x:left+260,y:24,fill:"#1c2128"},"less methylated ("+pn.n_loss+")");
+rows.forEach(function(r,i){var y=top+i*rh+rh/2;
+ if(i%2==0){var bg=el(s,"rect",{x:0,y:y-rh/2,width:W,height:rh,fill:"#f7f8fa"});s.insertBefore(bg,s.firstChild)}
+ el(s,"text",{x:left-10,y:y+4,"text-anchor":"end",fill:"#1c2128"},r.label);
+ [["gain","#009E73",-5],["loss","#CC79A7",5]].forEach(function(k){var v=r[k[0]],yy=y+k[2];
+  el(s,"line",{x1:X(v[1]),x2:X(v[2]),y1:yy,y2:yy,stroke:k[1],"stroke-width":1.6});
+  var c=el(s,"circle",{cx:X(v[0]),cy:yy,r:4,fill:v[3]<0.05?k[1]:"#fff",stroke:k[1],"stroke-width":1.6});
+  el(c,"title",{},k[0]+": OR "+v[0]+" ("+v[1]+" to "+v[2]+"), "+v[4]+"% of these repeats vs "+v[5]+"% of comparison set")})})})
+})})();
 </script></body></html>
