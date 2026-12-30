@@ -36,7 +36,7 @@ details{margin-top:60px;border-top:1px solid var(--line);padding-top:16px}summar
 <p>At some repeats, methylation stays at the common level up to a length cutoff and differs beyond it. Below, one repeat is shown two ways: methylation against allele length, and alleles lined up from shortest to longest. The 72 repeats listed are the outlier repeats with allele-level data, where the cutoff lies above the most common allele length and methylation beyond the cutoff differs by at least 0.10, in the direction of the call.</p>
 <div class="picks" id="p2"><a data-m="all" class="on">all</a><a data-m="gain">becomes more methylated</a><a data-m="loss">becomes less methylated</a></div>
 <div class="read" id="r2"></div><svg id="c2" viewBox="0 0 800 250"></svg><svg id="c2b" viewBox="0 0 800 190"></svg>
-<p class="mute">Alleles of one repeat are sorted by length and divided into equal groups of at least 20 alleles. Each point or bar is a group. The vertical band is the 10th to 90th percentile of methylation; the dashed line is the length cutoff found by a scan. Short alleles shown are a sample of the common ones.</p>
+<p class="mute">Each dot is one allele: its repeat length in motif units (log scale) and the methylation of the CpGs around it. Grey dots are the common alleles (a sample); coloured dots are at or beyond the length cutoff found by a scan, shown by the dashed line. Below, the same alleles are sorted by length and divided into equal groups of at least 20; each bar is a group.</p>
 <div class="tiles" id="t2"></div></section>
 
 <section class="fade" id="s3"><h2>The same direction in each ancestry group</h2>
@@ -75,10 +75,14 @@ var A=axes(s,800,300,{l:52,r:14,t:12,b:40},x0-(x1-x0)*.03,x1+(x1-x0)*.03,y0-p,y1
 var pl=el(s,"polyline",{points:lv.map(function(a){return A.X(a[0])+","+A.Y(a[1])}).join(" "),fill:"none",stroke:c,"stroke-width":1.6,opacity:.6});var n=pl.getTotalLength();pl.style.strokeDasharray=n;pl.style.strokeDashoffset=n;pl.getBoundingClientRect();pl.style.transition="stroke-dashoffset .9s ease-out";pl.style.strokeDashoffset=0;
 lv.forEach(function(a){var se=a[2]/Math.sqrt(a[3]);el(s,"line",{x1:A.X(a[0]),x2:A.X(a[0]),y1:A.Y(a[1]-se),y2:A.Y(a[1]+se),stroke:c});var e=el(s,"circle",{cx:A.X(a[0]),cy:A.Y(a[1]),r:3.4,fill:c});el(e,"title",{},fmt(a[0])+" bp: "+a[1]+" ("+a[3]+" people)")});
 $("r1").innerHTML="<b>"+lab(l)+"</b> &middot; methylation is <b class='"+(l.direction==="gain"?"g":"l")+"'>"+(l.direction==="gain"?"higher":"lower")+"</b> at longer lengths"}
-function scatter(l){var s=$("c2"),b=l.bins;clear(s);var xs=b.map(function(a){return a[3]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),pd=(x1-x0)*.04;
-var A=axes(s,800,250,{l:52,r:14,t:12,b:40},x0-pd,Math.max(x1,l.cutoff_bp)+pd,0,1,"allele length (bp)","window methylation");
-var c=col(l.direction);el(s,"line",{x1:A.X(l.cutoff_bp),x2:A.X(l.cutoff_bp),y1:12,y2:210,stroke:"#59616d","stroke-dasharray":"4 4"});el(s,"text",{x:A.X(l.cutoff_bp)+5,y:24},"cutoff");
-b.forEach(function(a,i){var cc=a[7]>=.5?c:GREY;var line=el(s,"line",{x1:A.X(a[3]),x2:A.X(a[3]),y1:A.Y(a[6]),y2:A.Y(a[5]),stroke:cc,opacity:.5,"stroke-width":2});var e=el(s,"circle",{cx:A.X(a[3]),cy:A.Y(a[4]),r:0,fill:cc,opacity:.9});e.style.transition="r .5s ease-out "+(i*0.012)+"s";requestAnimationFrame(function(){requestAnimationFrame(function(){e.setAttribute("r",4.5)})});el(e,"title",{},"alleles "+a[1]+" to "+a[2]+" bp: mean "+a[4])})}
+var DOTS=null;
+function scatter(l){var s=$("c2");clear(s);
+function go(){var d=DOTS[l.bed_idx];clear(s);if(!d)return;var P=d.c,lg=function(v){return Math.log10(Math.max(v,1))},xs=P.map(function(p){return lg(p[0])}),x0=Math.min.apply(null,xs),x1=Math.max(Math.max.apply(null,xs),lg(d.k)),pd=(x1-x0)*.04+.02;
+var A=axes(s,800,250,{l:52,r:14,t:12,b:40},x0-pd,x1+pd,0,1,"repeat length (motif units, log scale)","window methylation",false);
+[1,2,5,10,20,50,100,200,500,1000,2000].forEach(function(v){var q=lg(v);if(q>=x0-pd&&q<=x1+pd){el(s,"line",{x1:A.X(q),x2:A.X(q),y1:210,y2:214,stroke:"#9aa3b1"});el(s,"text",{x:A.X(q),y:226,"text-anchor":"middle"},String(v))}});
+var c=col(l.direction),kx=A.X(lg(d.k));el(s,"line",{x1:kx,x2:kx,y1:12,y2:210,stroke:"#59616d","stroke-dasharray":"4 4"});el(s,"text",{x:kx+5,y:24},"cutoff");
+[0,1].forEach(function(pass){P.forEach(function(p){var out=p[0]>=d.k;if((pass===1)!==out)return;el(s,"circle",{cx:A.X(lg(p[0])),cy:A.Y(p[1]),r:out?3.4:2.8,fill:out?c:GREY,opacity:out?.85:.55})})})}
+if(DOTS)go();else fetch("data/fig3_dots.json").then(function(r){return r.json()}).then(function(j){DOTS=j;go()})}
 function strip(l){var s=$("c2b"),b=l.bins,k=b.length,c=col(l.direction);clear(s);var m={l:52,r:14,t:10,b:34},iw=800-m.l-m.r,ih=190-m.t-m.b,w=iw/k;
 [0,.5,1].forEach(function(v){var y=m.t+ih-v*ih;el(s,"line",{x1:m.l,x2:800-m.r,y1:y,y2:y,stroke:"#eef0f3"});el(s,"text",{x:m.l-7,y:y+4,"text-anchor":"end"},v)});
 b.forEach(function(a,i){var h=Math.max(1,a[4]*ih),cc=a[7]>=.5?c:GREY;var r=el(s,"rect",{x:m.l+i*w+.4,y:m.t+ih,width:Math.max(w-.8,.5),height:0,fill:cc,opacity:a[7]>0&&a[7]<1?.55:1});r.style.transition="y .6s ease-out "+(i*0.012)+"s,height .6s ease-out "+(i*0.012)+"s";requestAnimationFrame(function(){requestAnimationFrame(function(){r.setAttribute("y",m.t+ih-h);r.setAttribute("height",h)})});el(r,"title",{},"alleles "+a[1]+" to "+a[2]+" bp: mean "+a[4])});
